@@ -1,6 +1,27 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { site } from '../data/site';
+
+const contact = site.contact;
 ---
-<BaseLayout title="Contact" description="Contact Shahd.">
-	<article class="section prose"><h1>Contact</h1><p><a href="mailto:hello@example.com">hello@example.com</a></p></article>
-</BaseLayout>
+
+<SiteLayout pageId="contact">
+	<div class="contact">
+		<div class="contact-inner">
+			<svg class="plane" viewBox="0 0 240 170" role="img" aria-label="Paper airplane">
+				<path d="M3 155Q100 200 72 90T191 63" stroke="currentColor" stroke-dasharray="3 6" fill="none" opacity=".65" />
+				<path d="M30 60L222 8L153 140L108 88Z" fill="#f3e6ce" />
+				<path d="M108 88L222 8L123 110L116 133Z" fill="#b89388" />
+				<path d="M123 110L222 8L153 140Z" fill="#dbc1a9" />
+				<path d="M12 35h12m-6 -6v12M213 110h10m-5 -5v10" stroke="currentColor" stroke-width="1.4" />
+			</svg>
+			<h2>{contact.heading}</h2>
+			<p>{contact.text}</p>
+			<a class="underline" href={`mailto:${contact.email}`}>{contact.email} ↗</a>
+			<div class="contact-links">
+				{contact.links.map((link) => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
+			</div>
+			<small class="muted">{contact.location}</small>
+		</div>
+	</div>
+</SiteLayout>

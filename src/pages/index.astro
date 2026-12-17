@@ -1,25 +1,32 @@
 ---
-import PortraitIsland from '../components/PortraitIsland';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { navigationItems } from '../data/navigation';
+import HeroScene from '../components/HeroScene';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { base, media, site, type Project } from '../data/site';
+
+const reel = site.showreel as Project;
 ---
 
-<BaseLayout title="Shahd" description="Portfolio experiment for visual designer Shahd." fullscreen>
-	<section class="hero">
-		<!-- <div class="hero-copy">
-			<p class="eyebrow">Visual designer</p>
-			<h1>Shahd</h1>
-			<p class="hero-intro">Selected work, illustration and visual design.</p>
-			<a class="hero-link" href={`${import.meta.env.BASE_URL}paintings/`}>Explore selected work</a>
-		</div> -->
-		<div class="portrait">
-			<div class="portrait-fallback" role="img" aria-label="Placeholder portrait for Shahd">
-				<span>Portrait artwork placeholder</span>
-			</div>
-			<!-- React and Three.js load only for this component, when it is visible. -->
-			<PortraitIsland client:visible items={navigationItems} />
+<SiteLayout pageId="home">
+	<!-- The scene stays pinned while the showreel scrolls up over it. -->
+	<div class="home-pin">
+		<div class="hero-stage">
+			<HeroScene client:load base={base} />
+			<h1 class="visually-hidden">{site.name} — {site.tagline}</h1>
+			<a class="scrollhint" href="#showreel">Scroll to showreel ↓</a>
 		</div>
-
-	</section>
-
-</BaseLayout>
+		<section class="showreel" id="showreel">
+			<h2>Showreel</h2>
+			<!-- The layout's click handler swaps #video for the YouTube player, so the film plays here. -->
+			<div class="reel" id="video">
+				<img src={media(reel.images[0])} alt="" />
+				<button data-video={reel.video} aria-label="Play the showreel">▶</button>
+			</div>
+			<p class="reel-note"><a href={`https://www.youtube.com/watch?v=${reel.video}`} target="_blank" rel="noopener noreferrer">Watch the showreel · YouTube</a></p>
+		</section>
+	</div>
+	<script>
+		const hint = document.querySelector('.scrollhint')!;
+		new IntersectionObserver(([entry]) => hint.classList.toggle('at-reel', entry.isIntersecting), { threshold: .2 })
+			.observe(document.querySelector('#showreel')!);
+	</script>
+</SiteLayout>

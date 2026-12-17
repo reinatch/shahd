@@ -1,0 +1,36 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { forModal, media, site, type Project } from '../data/site';
+
+const items = site.graphics.items as Project[];
+const groups = site.graphics.groups;
+const groupOf = (index: number) => groups.findIndex((group) => group.items.includes(index));
+---
+
+<SiteLayout pageId="graphics" projects={{ graphic: items.map(forModal) }}>
+	<div class="tabs" role="group" aria-label="Filter artworks">
+		{groups.map((group, groupIndex) => (
+			<button class="tab" data-filter={groupIndex} aria-pressed="false">0{groupIndex + 1} / {group.name}</button>
+		))}
+	</div>
+	<div class="filter-grid" id="graphics-grid">
+		{groups.flatMap((group) => group.items).map((index) => (
+			<button class="artbutton" data-group={groupOf(index)} data-open="graphic" data-index={index} aria-label={`Open ${items[index].title}`}>
+				<img src={media(items[index].images[0])} alt={items[index].title} loading="lazy" />
+				<div class="meta">{items[index].title}</div>
+			</button>
+		))}
+	</div>
+	<script>
+		// Every artwork shows by default; a tab narrows the grid to its group, and pressing it again shows all.
+		const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tab')];
+		const artworks = [...document.querySelectorAll<HTMLElement>('#graphics-grid [data-group]')];
+		for (const tab of tabs) {
+			tab.addEventListener('click', () => {
+				const active = tab.getAttribute('aria-pressed') === 'true' ? null : tab.dataset.filter;
+				for (const other of tabs) other.setAttribute('aria-pressed', String(other.dataset.filter === active));
+				for (const artwork of artworks) artwork.hidden = active !== null && artwork.dataset.group !== active;
+			});
+		}
+	</script>
+</SiteLayout>

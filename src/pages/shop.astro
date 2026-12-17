@@ -1,0 +1,25 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { forModal, media, site, type Project } from '../data/site';
+
+const items = site.shop.items as Project[];
+---
+
+<SiteLayout pageId="shop" projects={{ shop: items.map(forModal) }}>
+	<div class="shop-intro">
+		<p>{site.shop.intro}</p>
+		<p class="note">{site.shop.note}</p>
+	</div>
+	<div class="shop-grid">
+		{items.map((item, index) => (
+			<button class="artbutton shop-item" data-open="shop" data-index={index}>
+				{media(item.images[0])
+					? <img src={media(item.images[0])} alt={item.title} loading="lazy" />
+					: <span class="empty-art"></span>}
+				<div class="shop-kind">{item.kind}</div>
+				<div class="shop-title">{item.title}</div>
+				<small class="muted">{media(item.images[0]) ? 'View sample listing' : 'Awaiting print photograph'}</small>
+			</button>
+		))}
+	</div>
+</SiteLayout>

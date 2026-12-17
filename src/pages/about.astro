@@ -1,6 +1,28 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { media, site } from '../data/site';
+
+const about = site.about;
 ---
-<BaseLayout title="About" description="About Shahd.">
-	<article class="section prose"><h1>About</h1><p>Placeholder biography for Shahd.</p></article>
-</BaseLayout>
+
+<SiteLayout pageId="about">
+	<div class="about-grid">
+		<div class="portrait"><img src={media(about.portrait)} alt={site.name} /><span>{site.name}</span></div>
+		<div class="bio">
+			<h2>{about.heading}</h2>
+			<p class="muted">{about.lead}</p>
+			{about.bio.map((paragraph) => <p>{paragraph}</p>)}
+		</div>
+	</div>
+	<div class="cv-row">
+		<h3>Artist statement</h3>
+		<div>
+			{about.statement.map((paragraph) => <p>{paragraph}</p>)}
+			<img src={media(about.statementImage)} alt="" loading="lazy" />
+		</div>
+	</div>
+	<div class="cv-row">
+		<h3>Selected experience</h3>
+		<div>{about.experience.map((line) => <p>{line}</p>)}</div>
+	</div>
+</SiteLayout>

@@ -1,0 +1,157 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/instrument-sans';
+import '../styles/site.css';
+import { base, href, media, mutedColour, page, pages, site, type PageId } from '../data/site';
+
+interface Props {
+	pageId: PageId;
+	description?: string;
+	/** Project lists this page can open in the modal, keyed by the name used in data-open. */
+	projects?: Record<string, unknown[]>;
+}
+
+const { pageId, description = `${site.name} — ${site.tagline}`, projects = {} } = Astro.props;
+const current = page(pageId);
+const isHome = pageId === 'home';
+const title = isHome ? site.name : `${current.name} — ${site.name}`;
+const colours = `--bg:${current.bg};--fg:${current.fg};--accent:${current.accent ?? current.fg};--muted:${mutedColour(current.fg, current.bg)}`;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="theme-color" content={current.bg} />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+		<title>{title}</title>
+	</head>
+	<body class:list={[`page-${pageId}`, { home: isHome }]} style={colours}>
+		<a class="skip-link" href="#content">Skip to content</a>
+		<header class="site-header">
+			<a class="brand" href={base} translate="no">SHAHD ISSA</a>
+			<nav class="primary" aria-label="Work">
+				{pages.filter((entry) => entry.sub).map((entry) => (
+					<a href={href(entry.path)} aria-current={entry.id === pageId ? 'page' : undefined}>{entry.name}</a>
+				))}
+			</nav>
+			<button class="hamburger" id="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+			<nav class="menu" id="menu" aria-label="More pages" hidden>
+				{pages.filter((entry) => entry.id !== 'home').map((entry) => (
+					<a class={entry.sub ? 'work' : undefined} href={href(entry.path)} aria-current={entry.id === pageId ? 'page' : undefined}>{entry.name}</a>
+				))}
+			</nav>
+		</header>
+
+		<main id="content">
+			{isHome ? <slot /> : (
+				<div class="wrap">
+					<div class="page-title">
+						<h1>{current.name}</h1>
+					</div>
+					<slot />
+					<footer class="footer"><span>© {site.name}</span></footer>
+				</div>
+			)}
+		</main>
+
+		<dialog class="modal" id="modal" aria-label="Project"></dialog>
+		<script is:inline type="application/json" id="project-data" set:html={JSON.stringify(projects)} />
+
+		<script>
+			interface ModalProject { title: string; year: string; role: string; desc: string; images: string[]; video: string; link: string }
+
+			const menu = document.querySelector<HTMLElement>('#menu')!;
+			const menuButton = document.querySelector<HTMLButtonElement>('#menu-button')!;
+			const modal = document.querySelector<HTMLDialogElement>('#modal')!;
+			const lists: Record<string, ModalProject[]> = JSON.parse(document.querySelector('#project-data')?.textContent || '{}');
+			let open: { list: string; index: number } | null = null;
+
+			const esc = (text: string) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+			function showProject(list: string, index: number) {
+				const items = lists[list];
+				const project = items?.[index];
+				if (!project) return;
+				open = { list, index };
+				const [first, ...rest] = project.images;
+				const single = items.length === 1;
+				const lead = project.video
+					? `<div class="modal-video" id="video">${first ? `<img src="${first}" alt="">` : ''}<button data-video="${esc(project.video)}" aria-label="Watch the film">▶</button></div>
+						<p><a class="underline" href="https://www.youtube.com/watch?v=${esc(project.video)}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></p>`
+					: first ? `<img class="modal-image" src="${first}" alt="${esc(project.title)}">` : '';
+				const meta = [project.year && project.year !== '—' ? project.year : '', project.role].filter(Boolean).join(' · ');
+				modal.innerHTML = `<div class="modal-inner">
+					<div class="modal-head"><small>${single ? '' : `${index + 1} / ${items.length}`}</small><button class="close" data-close aria-label="Close project">×</button></div>
+					${lead}
+					<h2>${esc(project.title)}</h2>
+					<p class="muted">${esc(meta)}</p>
+					${project.desc ? `<p>${esc(project.desc)}</p>` : ''}
+					${rest.length ? `<div class="modal-gallery">${rest.map((src) => `<img src="${src}" alt="${esc(project.title)}">`).join('')}</div>` : ''}
+					${project.link ? `<p><a class="underline" href="${esc(project.link)}" target="_blank" rel="noopener noreferrer">Project on IMDb ↗</a></p>` : ''}
+					${single ? '' : `<div class="modal-bottom"><button data-step="-1" ${index === 0 ? 'disabled' : ''}>← Previous</button><button data-step="1" ${index >= items.length - 1 ? 'disabled' : ''}>Next →</button></div>`}
+				</div>`;
+				if (!modal.open) modal.showModal();
+				modal.querySelector('.modal-inner')!.scrollTop = 0;
+			}
+
+			function setMenu(show: boolean) {
+				menu.hidden = !show;
+				menuButton.setAttribute('aria-expanded', String(show));
+				menuButton.setAttribute('aria-label', show ? 'Close menu' : 'Menu');
+			}
+			// With a mouse the menu opens on hover; touch and keyboard open it with a press.
+			const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+			let leaveTimer = 0;
+			menuButton.addEventListener('click', (event) => {
+				const byMouse = event.detail > 0 && canHover.matches;
+				setMenu(byMouse ? true : menu.hasAttribute('hidden'));
+			});
+			// On the home page the four work links open with the menu, so hovering them keeps it open.
+			const workLinks = document.body.classList.contains('home') ? document.querySelector<HTMLElement>('.primary') : null;
+			for (const part of [menuButton, menu, ...(workLinks ? [workLinks] : [])]) {
+				part.addEventListener('pointerenter', (event) => {
+					if (event.pointerType !== 'mouse' || !canHover.matches) return;
+					clearTimeout(leaveTimer);
+					setMenu(true);
+				});
+				part.addEventListener('pointerleave', (event) => {
+					if (event.pointerType !== 'mouse' || !canHover.matches) return;
+					leaveTimer = window.setTimeout(() => setMenu(false), 220);
+				});
+			}
+			// With a mouse, the menu shows itself for three seconds so it is found: every time on the home page,
+			// and on the first page of a visit elsewhere. Hovering it keeps it open, because entering the menu clears the same timer.
+			try {
+				if (canHover.matches && (document.body.classList.contains('home') || !sessionStorage.getItem('menu-shown'))) {
+					sessionStorage.setItem('menu-shown', '1');
+					setMenu(true);
+					leaveTimer = window.setTimeout(() => setMenu(false), 3000);
+				}
+			} catch { /* storage blocked: skip the introduction */ }
+			document.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && !menu.hidden) { setMenu(false); menuButton.focus(); }
+			});
+
+			document.addEventListener('click', (event) => {
+				const target = event.target as HTMLElement;
+				if (!menu.hidden && !target.closest('#menu, #menu-button, .home .primary')) setMenu(false);
+				if (target === modal) { modal.close(); return; }
+				const button = target.closest<HTMLElement>('button, [data-open]');
+				if (!button) return;
+				const data = button.dataset;
+				if ('close' in data) button.closest('dialog')?.close();
+				else if (data.open) showProject(data.open, Number(data.index));
+				else if (data.step && open) showProject(open.list, open.index + Number(data.step));
+				else if (data.video) {
+					// The film only loads from YouTube once the visitor asks for it.
+					document.querySelector('#video')!.innerHTML = `<iframe title="YouTube video" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(data.video)}?autoplay=1" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+				}
+			});
+			modal.addEventListener('close', () => { modal.innerHTML = ''; open = null; });
+		</script>
+	</body>
+</html>

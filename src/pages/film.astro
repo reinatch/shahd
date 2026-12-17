@@ -1,0 +1,55 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { forModal, media, site, type Project } from '../data/site';
+
+const films = site.film.items as Project[];
+const previews = films.map((film) => ({ title: film.title, images: film.images.slice(0, 3).map(media) }));
+---
+
+<SiteLayout pageId="film" projects={{ film: films.map(forModal) }}>
+	<div class="film-layout">
+		<div class="film-list">
+			{films.map((film, index) => (
+				<button class:list={['film-row', { active: index === 0 }]} data-film={index} data-open="film" data-index={index}>
+					<strong>{film.title}</strong>
+					<small>{film.year}</small>
+					<small class="role">{film.role}</small>
+				</button>
+			))}
+		</div>
+		<div class="film-preview">
+			<button id="film-preview" data-open="film" data-index="0" aria-label={`Open ${films[0].title}`}>
+				<img class="main" src={previews[0].images[0]} alt="" />
+				<div class="preview-pair">
+					<img src={previews[0].images[1]} alt="" />
+					<img src={previews[0].images[2]} alt="" />
+				</div>
+				<div class="preview-caption"><span>{films[0].title}</span><small>View project ↗</small></div>
+			</button>
+		</div>
+	</div>
+	<script is:inline type="application/json" id="film-previews" set:html={JSON.stringify(previews)} />
+	<script>
+		// Hovering or focusing a film in the list swaps the preview beside it.
+		const previews: { title: string; images: (string | null)[] }[] = JSON.parse(document.querySelector('#film-previews')!.textContent!);
+		const rows = [...document.querySelectorAll<HTMLElement>('.film-row')];
+		const preview = document.querySelector<HTMLElement>('#film-preview')!;
+		const images = [...preview.querySelectorAll('img')];
+		function show(index: number) {
+			if (preview.dataset.index === String(index)) return;
+			rows.forEach((row, i) => row.classList.toggle('active', i === index));
+			preview.dataset.index = String(index);
+			preview.setAttribute('aria-label', `Open ${previews[index].title}`);
+			images.forEach((img, i) => {
+				const src = previews[index].images[i];
+				img.hidden = !src;
+				if (src) img.src = src;
+			});
+			preview.querySelector('.preview-caption span')!.textContent = previews[index].title;
+		}
+		rows.forEach((row, index) => {
+			row.addEventListener('pointerenter', () => show(index));
+			row.addEventListener('focus', () => show(index));
+		});
+	</script>
+</SiteLayout>

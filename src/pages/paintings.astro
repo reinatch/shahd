@@ -1,6 +1,75 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { forModal, media, site, type Project } from '../data/site';
+
+const items = site.paintings.items as Project[];
+const lino = site.paintings.lino;
+// Gallery wall: where each painting hangs, as [left, top, width] on a wall 100 units wide.
+const wall = site.paintings.wall;
+const hang = (index: number) => {
+	const [x, y, w] = (wall.items as Record<string, number[]>)[index];
+	return `--x:${x};--y:${y};--w:${w}`;
+};
 ---
-<BaseLayout title="Paintings" description="Selected paintings by Shahd.">
-	<section class="section"><p class="eyebrow">Selected work</p><h1>Paintings</h1><p>Placeholder painting collection.</p></section>
-</BaseLayout>
+
+<SiteLayout pageId="paintings" projects={{ paint: items.map(forModal) }}>
+	<div class="tabs" role="group" aria-label="Filter artworks">
+		<button class="tab" data-filter="0" aria-pressed="false">01 / Paintings</button>
+		<button class="tab" data-filter="1" aria-pressed="false">02 / Printmaking</button>
+	</div>
+	<details class="rig-controls" id="layout-controls" open hidden>
+		<summary>Layout</summary>
+		<div class="rig-controls__panel">
+			<label class="rig-controls__check"><input type="radio" name="paint-layout" value="wall" /> Gallery wall</label>
+			<label class="rig-controls__check"><input type="radio" name="paint-layout" value="columns" /> Columns, aligned at the top</label>
+			<label class="rig-controls__check"><input type="radio" name="paint-layout" value="staggered" /> Columns, staggered</label>
+		</div>
+	</details>
+	<div class="gallery flush wall" data-group="0" style={`--wall-h:${wall.height}`}>
+		{site.paintings.columns.map((column) => (
+			<div class="gallery-col">
+				{column.map((index) => (
+					<button class="artbutton" style={`--ratio:${items[index].ratio};${hang(index)}`} data-open="paint" data-index={index} aria-label={`Open ${items[index].title}`}>
+						<img src={media(items[index].images[0])} alt={items[index].title} loading="lazy" />
+					</button>
+				))}
+			</div>
+		))}
+	</div>
+	<section class="collection lino-section" data-group="1">
+		<div class="collection-head"><h2>Lino / Printmaking</h2></div>
+		<div class="lino-slot">
+			{media(items[lino].images[0])
+				? <button class="artbutton" style="--ratio:4/5" data-open="paint" data-index={lino} aria-label="Open lino print"><img src={media(items[lino].images[0])} alt={items[lino].title} loading="lazy" /></button>
+				: <span class="empty-art" role="img" aria-label="Lino prints to come"></span>}
+		</div>
+	</section>
+	<script>
+		// Both parts show by default; a tab narrows the page to one, and pressing it again shows both.
+		const tabs = [...document.querySelectorAll<HTMLButtonElement>('.tab')];
+		const parts = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+		for (const tab of tabs) {
+			tab.addEventListener('click', () => {
+				const active = tab.getAttribute('aria-pressed') === 'true' ? null : tab.dataset.filter;
+				for (const other of tabs) other.setAttribute('aria-pressed', String(other.dataset.filter === active));
+				for (const part of parts) part.hidden = active !== null && part.dataset.group !== active;
+			});
+		}
+		// Q opens a small panel, as on the home page, to pick one of three hangs: the gallery wall, or the three columns aligned or staggered.
+		const panel = document.querySelector<HTMLElement>('#layout-controls')!;
+		const gallery = document.querySelector<HTMLElement>('.gallery')!;
+		const choices = [...document.querySelectorAll<HTMLInputElement>('input[name="paint-layout"]')];
+		const apply = (layout: string) => {
+			gallery.classList.toggle('wall', layout === 'wall');
+			gallery.classList.toggle('flush', layout !== 'staggered');
+			for (const choice of choices) choice.checked = choice.value === layout;
+		};
+		const saved = localStorage.getItem('paintings-layout');
+		apply(choices.some((choice) => choice.value === saved) ? saved! : 'wall');
+		for (const choice of choices) choice.addEventListener('change', () => { localStorage.setItem('paintings-layout', choice.value); apply(choice.value); });
+		if (import.meta.env.DEV) document.addEventListener('keydown', (event) => {
+			const editing = event.target instanceof HTMLElement && event.target.closest('input, textarea, select');
+			if (!editing && !event.metaKey && !event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'q') panel.hidden = !panel.hidden;
+		});
+	</script>
+</SiteLayout>

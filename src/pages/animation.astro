@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { forModal, media, site, type Project } from '../data/site';
+
+const items = site.animation.items as Project[];
+---
+
+<SiteLayout pageId="animation" projects={{ animation: items.map(forModal) }}>
+	<div class="space">
+		<div class="anim-grid">
+			{items.map((item, index) => (
+				<button class:list={['anim-tile', { long: item.duration }]} style={`--span:${item.span};--ratio:${item.ratio}`} data-open="animation" data-index={index} aria-label={`Open ${item.title}`}>
+					<img src={media(item.images[0])} alt={item.title} loading="lazy" />
+					<span class="play" aria-hidden="true">{item.video ? '▶' : '+'}</span>
+					{item.duration && <span class="duration">{item.duration}</span>}
+				</button>
+			))}
+		</div>
+	</div>
+</SiteLayout>

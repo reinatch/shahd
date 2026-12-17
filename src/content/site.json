@@ -1,0 +1,822 @@
+{
+	"name": "Shahd Issa",
+	"tagline": "Artist · Animator · Art Director",
+	"pages": [
+		{
+			"id": "home",
+			"name": "Home",
+			"path": "",
+			"bg": "#120712",
+			"fg": "#F1DCC9"
+		},
+		{
+			"id": "paintings",
+			"name": "Paintings",
+			"path": "paintings/",
+			"bg": "#F4F0E6",
+			"fg": "#35332E",
+			"sub": true
+		},
+		{
+			"id": "film",
+			"name": "Film & Art Direction",
+			"path": "film/",
+			"bg": "#40456A",
+			"fg": "#F4F0E6",
+			"accent": "#f4d5a9",
+			"sub": true
+		},
+		{
+			"id": "graphics",
+			"name": "Graphics & Digital Art",
+			"path": "graphics/",
+			"bg": "#B74D42",
+			"fg": "#FFF5E5",
+			"sub": true
+		},
+		{
+			"id": "animation",
+			"name": "Animation",
+			"path": "animation/",
+			"bg": "#051230",
+			"fg": "#F8B6BA",
+			"sub": true
+		},
+		{
+			"id": "about",
+			"name": "About",
+			"path": "about/",
+			"bg": "#C0A9B3",
+			"fg": "#382432"
+		},
+		{
+			"id": "contact",
+			"name": "Contact",
+			"path": "contact/",
+			"bg": "#112F2C",
+			"fg": "#FDD4BD"
+		},
+		{
+			"id": "shop",
+			"name": "Shop",
+			"path": "shop/",
+			"bg": "#F4F0E6",
+			"fg": "#35332E"
+		}
+	],
+	"media": {
+		"portal": "portal.png",
+		"p6_4": "p6_4.webp",
+		"s3_0": "s3_0.webp",
+		"g8_0": "g8_0.webp",
+		"short_storyboard": "short_storyboard.webp",
+		"p13_0": "p13_0.webp",
+		"tomorrow": "tomorrow.webp",
+		"g3_0": "g3_0.webp",
+		"s8_1": "s8_1.webp",
+		"p11_0": "p11_0.webp",
+		"p7_1": "p7_1.webp",
+		"g2_0": "g2_0.webp",
+		"s4_1": "s4_1.webp",
+		"p11_2": "p11_2.webp",
+		"p9_3": "p9_3.webp",
+		"p6_3": "p6_3.webp",
+		"p5_0": "p5_0.webp",
+		"g5_1": "g5_1.webp",
+		"p10_0": "p10_0.webp",
+		"p11_1": "p11_1.webp",
+		"p12_0": "p12_0.webp",
+		"pcc_shirt": "pcc_shirt.webp",
+		"p6_2": "p6_2.webp",
+		"s5_0": "s5_0.webp",
+		"s3_3": "s3_3.webp",
+		"moon_composite": "moon_composite.webp",
+		"bach_pack": "bach_pack.webp",
+		"martian_chars": "martian_chars.webp",
+		"p6_0": "p6_0.webp",
+		"g7_2": "g7_2.webp",
+		"s10_0": "s10_0.webp",
+		"g4_0": "g4_0.webp",
+		"s8_0": "s8_0.webp",
+		"p6_5": "p6_5.webp",
+		"g10_0": "g10_0.webp",
+		"p10_1": "p10_1.webp",
+		"s3_2": "s3_2.webp",
+		"ramy_pack1": "ramy_pack1.webp",
+		"g9_0": "g9_0.webp",
+		"p14_0": "p14_0.webp",
+		"s3_1": "s3_1.webp",
+		"s8_2": "s8_2.webp",
+		"p4_2": "p4_2.webp",
+		"g4_1": "g4_1.webp",
+		"p4_0": "p4_0.webp",
+		"p5_1": "p5_1.webp",
+		"ramy_prop": "ramy_prop.webp",
+		"s4_0": "s4_0.webp",
+		"g9_1": "g9_1.webp",
+		"p6_1": "p6_1.webp",
+		"p13_1": "p13_1.webp",
+		"g5_0": "g5_0.webp",
+		"g10_1": "g10_1.webp",
+		"g11_0": "g11_0.webp",
+		"ant": "ant.webp",
+		"s3_4": "s3_4.webp",
+		"g10_2": "g10_2.webp",
+		"g6_0": "g6_0.webp",
+		"p5_2": "p5_2.webp",
+		"p4_1": "p4_1.webp",
+		"g8_1": "g8_1.webp",
+		"g3_1": "g3_1.webp",
+		"g4_2": "g4_2.webp",
+		"g5_2": "g5_2.webp",
+		"s1_0": "s1_0.webp",
+		"ramy_pack2": "ramy_pack2.webp",
+		"p3_0": "p3_0.webp",
+		"g11_1": "g11_1.webp",
+		"p7_0": "p7_0.webp",
+		"g5_3": "g5_3.webp",
+		"paint0": "paint0.webp",
+		"paint1": "paint1.webp",
+		"paint2": "paint2.webp",
+		"paint3": "paint3.webp",
+		"paint4": "paint4.webp",
+		"paint5": "paint5.webp",
+		"paint6": "paint6.webp",
+		"paint7": "paint7.webp",
+		"paint8": "paint8.webp"
+	},
+	"showreel": {
+		"title": "Showreel",
+		"year": "—",
+		"role": "Portfolio showreel",
+		"desc": "Showreel linked in the short portfolio.",
+		"images": [
+			"g4_2"
+		],
+		"source": "Short portfolio, p. 11",
+		"video": "SLqFtNqetHY",
+		"link": ""
+	},
+	"paintings": {
+		"columns": [
+			[
+				2,
+				0,
+				7
+			],
+			[
+				1,
+				5,
+				8
+			],
+			[
+				3,
+				4,
+				6
+			]
+		],
+		"wall": {
+			"height": 52,
+			"items": {
+				"2": [0, 2.05, 22],
+				"4": [0, 33.54, 22],
+				"5": [24.2, 3.16, 20],
+				"7": [24.2, 18.01, 20],
+				"8": [46.4, 0, 30],
+				"3": [46.4, 32.3, 13.9],
+				"6": [62.5, 32.3, 13.9],
+				"0": [78.6, 6.2, 21.4],
+				"1": [78.6, 25.82, 21.4]
+			}
+		},
+		"lino": 9,
+		"items": [
+			{
+				"title": "Artwork 1",
+				"year": "",
+				"role": "Traditional artwork",
+				"desc": "Title, medium, dimensions and year to be confirmed.",
+				"images": [
+					"paint0"
+				],
+				"source": "Artwork supplied by Shahd Issa",
+				"ratio": "2047/1666"
+			},
+			{
+				"title": "Artwork 2",
+				"year": "",
+				"role": "Traditional artwork",
+				"desc": "Title, medium, dimensions and year to be confirmed.",
+				"images": [
+					"paint1"
+				],
+				"source": "Artwork supplied by Shahd Issa",
+				"ratio": "2047/1912"
+			},
+			{
+				"title": "Artwork 3",
+				"year": "",
+				"role": "Traditional artwork",
+				"desc": "Title, medium, dimensions and year to be confirmed.",
+				"images": [
+					"paint2"
+				],
+				"source": "Artwork supplied by Shahd Issa",
+				"ratio": "1538/2047"
+			},
+			{
+				"title": "Artwork 4",
+				"year": "",
+				"role": "Traditional artwork",
+				"desc": "Title, medium, dimensions and year to be confirmed.",
+				"images": [
+					"paint3"
+				],
+				"source": "Artwork supplied by Shahd Issa",
+				"ratio": "1448/2047"
+			},
+			{
+				"title": "Artwork 5",
+				"year": "",
+				"role": "Traditional artwork",
+				"desc": "Title, medium, dimensions and year to be confirmed.",
+				"images": [
+					"paint4"
+				],
+				"source": "Artwork supplied by Shahd Issa",
+				"ratio": "720/533"
+			},
+			{
+				"title": "Artwork 6",
+				"year": "",
+				"role": "Traditional artwork",
+				"desc": "Title, medium, dimensions and year to be confirmed.",
+				"images": [
+					"paint5"
+				],
+				"source": "Artwork supplied by Shahd Issa",
+				"ratio": "1600/1012"
+			},
+			{
+				"title": "Artwork 7",
+				"year": "",
+				"role": "Traditional artwork",
+				"desc": "Title, medium, dimensions and year to be confirmed.",
+				"images": [
+					"paint6"
+				],
+				"source": "Artwork supplied by Shahd Issa",
+				"ratio": "1479/2048"
+			},
+			{
+				"title": "Summer",
+				"year": "2024",
+				"role": "Gouache · A3",
+				"desc": "",
+				"images": [
+					"paint7"
+				],
+				"source": "Artwork supplied by Shahd Issa",
+				"ratio": "1332/2047"
+			},
+			{
+				"title": "The Path of Return",
+				"year": "",
+				"role": "Oil on canvas · 100 × 100 cm",
+				"desc": "",
+				"images": [
+					"paint8"
+				],
+				"source": "Artwork supplied by Shahd Issa",
+				"ratio": "2041/2048"
+			},
+			{
+				"title": "Lino / printmaking",
+				"year": "",
+				"role": "Printmaking",
+				"desc": "Add your original lino print photograph and edition details here.",
+				"images": [
+					"lino0"
+				],
+				"source": "Awaiting original lino print",
+				"ratio": "4/5"
+			}
+		]
+	},
+	"film": {
+		"items": [
+			{
+				"title": "Bachmann & Frisch",
+				"year": "2023",
+				"role": "Graphics Artist",
+				"desc": "Hand-painted and printed graphic elements for Margarethe von Trotta’s film, including a designed and folded cigarette pack. Filmed in Jordan. Audience Award, Berlin & Beyond Film Festival.",
+				"images": [
+					"p5_1",
+					"p5_0",
+					"bach_pack",
+					"p5_2"
+				],
+				"source": "Portfolio 2025, p. 5; year from p. 2",
+				"video": "",
+				"link": "https://www.imdb.com/title/tt16103266/"
+			},
+			{
+				"title": "A Gaza Weekend",
+				"year": "2022",
+				"role": "Lead Set Decorator & Graphic Designer",
+				"desc": "A satirical comedy by Basil Khalil in which Gaza becomes the safest place during a global pandemic. I created props and visual elements and led set decoration on the Haifa shoot. FIPRESCI Prize, TIFF 2022.",
+				"images": [
+					"p4_1",
+					"p4_2",
+					"p4_0"
+				],
+				"source": "Portfolio 2025, p. 4",
+				"video": "",
+				"link": "https://www.imdb.com/title/tt11575358/"
+			},
+			{
+				"title": "Ramy — Season 3, Episode 2",
+				"year": "2022",
+				"role": "Props Assistant & Graphic Designer",
+				"desc": "Designed an Egyptian cigarette pack and other graphics for the episode filmed in Haifa, aired 30 September 2022.",
+				"images": [
+					"ramy_pack1",
+					"ramy_pack2",
+					"ramy_prop",
+					"p3_0"
+				],
+				"source": "Portfolio 2025, p. 3",
+				"video": "",
+				"link": "https://www.imdb.com/title/tt19848478/"
+			},
+			{
+				"title": "Hell of a Steak",
+				"year": "2022",
+				"role": "Art Director & Storyboard Artist",
+				"desc": "Vegan Friendly UK environmental awareness commercial, directed by Or Teicher. Led visual development, character and set design, storyboard creation and production of the set. The portfolio also credits set decoration and props management.",
+				"images": [
+					"p6_0",
+					"p6_1",
+					"p6_4",
+					"p6_2",
+					"p6_3",
+					"p6_5"
+				],
+				"source": "Short portfolio, p. 7; Portfolio 2025, p. 6",
+				"video": "TjaH3HW3jcg",
+				"link": ""
+			},
+			{
+				"title": "The Strangers’ Case",
+				"year": "—",
+				"role": "Storyboard — scene 18",
+				"desc": "Storyboard sequence for scene 18, as presented in the 2025 portfolio.",
+				"images": [
+					"p7_0",
+					"p7_1"
+				],
+				"source": "Portfolio 2025, p. 7",
+				"video": "",
+				"link": ""
+			}
+		]
+	},
+	"graphics": {
+		"groups": [
+			{
+				"name": "Digital paintings",
+				"items": [
+					0,
+					1,
+					2
+				]
+			},
+			{
+				"name": "Graphic design",
+				"items": [
+					3,
+					4,
+					5,
+					6,
+					7,
+					8,
+					9
+				]
+			},
+			{
+				"name": "Illustration & Storyboards",
+				"items": [
+					10,
+					11,
+					12,
+					13
+				]
+			}
+		],
+		"items": [
+			{
+				"title": "How Do You Think I Traveled the Seven Seas?",
+				"year": "2019",
+				"role": "Digital Illustration & Animation",
+				"desc": "Created for Mahalli, an independent exhibition organized by Haifa Youth Movement. Two animations and seven digital illustrations explore control, identity, freedom and the imagined space of an endless sea. The image is the original exhibition documentation.",
+				"images": [
+					"s10_0"
+				],
+				"source": "Short portfolio, p. 10",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Martians IV",
+				"year": "—",
+				"role": "Digital Artwork",
+				"desc": "Environment and character artwork presented as NFT — Martians IV in the 2025 portfolio.",
+				"images": [
+					"p14_0",
+					"martian_chars"
+				],
+				"source": "Portfolio 2025, p. 14",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Illustrated posters",
+				"year": "—",
+				"role": "Digital Illustration",
+				"desc": "Two illustrated compositions from the graphics portfolio. Individual titles and dates to confirm.",
+				"images": [
+					"g11_1",
+					"g11_0"
+				],
+				"source": "Graphics portfolio, p. 11",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Palestine Comedy Club — title & poster",
+				"year": "2025",
+				"role": "Title & Poster Design",
+				"desc": "Title and poster designs for the feature documentary Palestine Comedy Club.",
+				"images": [
+					"g3_0",
+					"g3_1"
+				],
+				"source": "Graphics portfolio, p. 3",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Don’t Be Long Little Bird",
+				"year": "—",
+				"role": "Film Title Design",
+				"desc": "Bilingual film title design for the film by Reem Jubran.",
+				"images": [
+					"g6_0"
+				],
+				"source": "Graphics portfolio, p. 6",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Aldarwin × Mistica",
+				"year": "2024",
+				"role": "Creative & Designer",
+				"desc": "Three T-shirt designs: Al Gedaan Tribute, The Phoenix Rises and Separation Wall. Created under Aldarwin, a design initiative co-founded with Alaa Al Saudi in 2019 in Balata Camp, Palestine. The pieces explore resilience, memory and hope.",
+				"images": [
+					"s3_1",
+					"s3_0",
+					"s3_2",
+					"s3_3",
+					"s3_4"
+				],
+				"source": "Short portfolio, p. 3",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "T-shirt designs",
+				"year": "—",
+				"role": "Graphic Design",
+				"desc": "Additional apparel designs including Tomorrow Is a Planet and Palestine Comedy Club.",
+				"images": [
+					"tomorrow",
+					"pcc_shirt",
+					"g7_2"
+				],
+				"source": "Graphics portfolio, p. 7",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Palestine Music Space",
+				"year": "—",
+				"role": "Poster Design",
+				"desc": "Fundraising and event poster designs shown in the graphics portfolio.",
+				"images": [
+					"g8_1",
+					"g8_0"
+				],
+				"source": "Graphics portfolio, p. 8",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Music cover artwork",
+				"year": "—",
+				"role": "Cover Art",
+				"desc": "Cover artwork including Bukra Kawkab by Ahmed Eid feat. ILYF and an illustrated release from Metro Beirut Records.",
+				"images": [
+					"g9_1",
+					"g9_0"
+				],
+				"source": "Graphics portfolio, p. 9",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Cultural Resistance",
+				"year": "—",
+				"role": "Visual Identity & Infographic Video",
+				"desc": "Visual identity and infographic video design for Cultural Resistance.",
+				"images": [
+					"g10_0",
+					"g10_2",
+					"g10_1"
+				],
+				"source": "Graphics portfolio, p. 10",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Granta — First Arabic Edition",
+				"year": "2022",
+				"role": "Storyboard Artist & Comic Creator",
+				"desc": "Created a comic for a story by Lama, a writer from Ramallah, for the inaugural Arabic edition of Granta, published by the Educational Bookshop in Jerusalem.",
+				"images": [
+					"s4_1",
+					"s4_0"
+				],
+				"source": "Short portfolio, p. 4",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "The Strangers’ Case",
+				"year": "—",
+				"role": "Storyboard — scene 18",
+				"desc": "Storyboard sequence presented in the 2025 portfolio.",
+				"images": [
+					"p7_0",
+					"p7_1"
+				],
+				"source": "Portfolio 2025, p. 7",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Storyboard for a short animation",
+				"year": "—",
+				"role": "Storyboard",
+				"desc": "Storyboard study from the 2025 portfolio.",
+				"images": [
+					"short_storyboard"
+				],
+				"source": "Portfolio 2025, p. 8",
+				"video": "",
+				"link": ""
+			},
+			{
+				"title": "Ayman’s Mandala",
+				"year": "2021",
+				"role": "Visual Designer",
+				"desc": "Created a mandala for a live performance honoring dancer and choreographer Ayman Safiah, as part of Sira’s Sail festival in collaboration with PLR04. Installed on a rooftop in Talpiot Market as an alternative dance floor. Documentation: Ashraf Dowani.",
+				"images": [
+					"s8_0",
+					"s8_1",
+					"s8_2"
+				],
+				"source": "Short portfolio, p. 8",
+				"video": "",
+				"link": ""
+			}
+		]
+	},
+	"animation": {
+		"items": [
+			{
+				"title": "Totet AlDar",
+				"year": "—",
+				"role": "Animation — graduation project",
+				"desc": "Graduation project at Catalyst Berlin, subsequently planned for development into a short film. These are the original portfolio visuals.",
+				"images": [
+					"p13_0",
+					"p13_1"
+				],
+				"source": "Portfolio 2025, p. 13",
+				"video": "",
+				"link": "",
+				"span": 4,
+				"ratio": "1400/788"
+			},
+			{
+				"title": "A Dance on the Moon",
+				"year": "2022",
+				"role": "Director, Art Director & Animator",
+				"desc": "Four-minute hand-drawn animated music video, a love story on a distant planet exploring difference, love and rejection. Created concept, character design, environments, storyboards and animation. Music: Maroun Ashkar. Production: Salman.",
+				"images": [
+					"moon_composite",
+					"p12_0"
+				],
+				"source": "Short portfolio, p. 6; Portfolio 2025, p. 12",
+				"video": "ODVQQFs0VOg",
+				"link": "",
+				"duration": "4 min",
+				"span": 8,
+				"ratio": "930/780"
+			},
+			{
+				"title": "Palestine Comedy Club",
+				"year": "2025",
+				"role": "Animator & Motion Graphics Artist",
+				"desc": "Created animated intro, monologue sequence and city introductions for the feature documentary. The sequences use layered collages, local landscapes, cultural memory and Palestinian embroidery. Screened at SXSW London 2025.",
+				"images": [
+					"g4_2",
+					"g4_1",
+					"g4_0",
+					"g5_0",
+					"g5_1",
+					"g5_2",
+					"g5_3",
+					"p9_3"
+				],
+				"source": "Short portfolio, p. 2; Graphics portfolio, pp. 4–5; Portfolio 2025, p. 9",
+				"video": "",
+				"link": "",
+				"span": 5,
+				"ratio": "1400/774"
+			},
+			{
+				"title": "Tamam Café",
+				"year": "2022",
+				"role": "Animator & Visual Designer",
+				"desc": "Created animated stage visuals for Nidal Badarne’s theater production, produced by MixPlay. A symbolic tree and surrounding houses change with events on stage, displayed on a 6 × 4 metre LED screen.",
+				"images": [
+					"s5_0",
+					"p10_0",
+					"p10_1"
+				],
+				"source": "Short portfolio, p. 5 (2022 performance); Portfolio 2025, p. 10 (2021 production)",
+				"video": "",
+				"link": "",
+				"span": 3,
+				"ratio": "1400/788"
+			},
+			{
+				"title": "Revolution — Hawa Dafi",
+				"year": "2020",
+				"role": "Creative Director & Animator",
+				"desc": "Developed visual language, characters, environments and storyboards, animated and edited the music video in collaboration with the band and director Busher Kanj. Produced by Jafra Production.",
+				"images": [
+					"p11_0",
+					"p11_1",
+					"p11_2"
+				],
+				"source": "Short portfolio, p. 9; Portfolio 2025, p. 11",
+				"video": "01utqhIzKb4",
+				"link": "",
+				"span": 4,
+				"ratio": "1400/780"
+			},
+			{
+				"title": "How Do You Think I Traveled the Seven Seas?",
+				"year": "2019",
+				"role": "Animation & Digital Illustration",
+				"desc": "Two animations and seven digital illustrations shown at Mahalli, exploring freedom, identity and control. This image documents the exhibition; original video files still needed.",
+				"images": [
+					"s10_0"
+				],
+				"source": "Short portfolio, p. 10",
+				"video": "",
+				"link": "",
+				"span": 5,
+				"ratio": "1024/898"
+			},
+			{
+				"title": "Project Ant",
+				"year": "—",
+				"role": "Work in progress (as listed in portfolio)",
+				"desc": "Project Ant was marked coming soon in the 2025 portfolio.",
+				"images": [
+					"ant"
+				],
+				"source": "Portfolio 2025, p. 15",
+				"video": "",
+				"link": "",
+				"span": 7,
+				"ratio": "1400/788"
+			}
+		]
+	},
+	"shop": {
+		"intro": "Original artworks, fine art prints and handmade lino editions.",
+		"note": "Shop preview · Sample listings only. Prices, availability and editions are not yet confirmed.",
+		"items": [
+			{
+				"title": "The Path of Return — Original artwork",
+				"year": "",
+				"role": "Original artwork",
+				"desc": "Sample shop listing for design review. Availability, price, size, edition and shipping are not confirmed. No purchase is possible in this prototype.",
+				"images": [
+					"paint8"
+				],
+				"source": "Example using supplied artwork",
+				"ratio": "2041/2048",
+				"kind": "Original artwork"
+			},
+			{
+				"title": "Summer — Fine art print",
+				"year": "",
+				"role": "Fine art print",
+				"desc": "Sample shop listing for design review. Availability, price, size, edition and shipping are not confirmed. No purchase is possible in this prototype.",
+				"images": [
+					"paint7"
+				],
+				"source": "Example using supplied artwork",
+				"ratio": "1332/2047",
+				"kind": "Fine art print"
+			},
+			{
+				"title": "Artwork 4 — Fine art print",
+				"year": "",
+				"role": "Fine art print",
+				"desc": "Sample shop listing for design review. Availability, price, size, edition and shipping are not confirmed. No purchase is possible in this prototype.",
+				"images": [
+					"paint3"
+				],
+				"source": "Example using supplied artwork",
+				"ratio": "1448/2047",
+				"kind": "Fine art print"
+			},
+			{
+				"title": "Artwork 1 — Fine art print",
+				"year": "",
+				"role": "Fine art print",
+				"desc": "Sample shop listing for design review. Availability, price, size, edition and shipping are not confirmed. No purchase is possible in this prototype.",
+				"images": [
+					"paint0"
+				],
+				"source": "Example using supplied artwork",
+				"ratio": "2047/1666",
+				"kind": "Fine art print"
+			},
+			{
+				"title": "Handmade lino edition",
+				"year": "",
+				"role": "Handmade lino print",
+				"desc": "Future listing. Add the actual print image, paper, dimensions, edition size and price before publishing.",
+				"images": [
+					"lino0"
+				],
+				"source": "Awaiting original lino print",
+				"ratio": "4/5",
+				"kind": "Handmade lino print"
+			}
+		]
+	},
+	"about": {
+		"portrait": "g2_0",
+		"heading": "Hello, I'm Shahd.",
+		"lead": "Palestinian artist, animator and art director · Berlin / Haifa",
+		"bio": [
+			"Hi, I’m Shahd Issa, a Palestinian freelance art director, animator, and painter based in Berlin and Haifa. My journey started with painting and animation; and over the years, I’ve expanded into set design, motion graphics, and storytelling through visual arts.",
+			"I’m always excited to collaborate with different creative spaces, especially those that celebrate culture and heritage. As a freelancer, I love the freedom to explore new artistic directions, experiment with styles, and bring fresh ideas to every project."
+		],
+		"statement": [
+			"My art began as a place of escape. Through painting, I built entire worlds where I could hide from reality; I lived inside those imagined spaces, believing they could protect me and keep me happy. But as I grew older, reality found its way in and slowly began to change the form of my world, until it carried the weight of struggle and the harshness of the life around me.",
+			"Today, my work exists in that tension. I use painting, animation, and visual storytelling not just to escape, but to confront. The worlds I create are adventurous mutant spaces shaped by memory and heritage. They are fragile but persistent, carrying both the heaviness of reality and the stubborn desire to keep imagining, even when everything around me insists otherwise."
+		],
+		"statementImage": "s1_0",
+		"experience": [
+			"Film art direction & production design · Set decoration · Graphic design for film · Storyboarding",
+			"2D animation & motion graphics · Digital illustration · VFX & compositing · 3D design & animation",
+			"Mahalli, Haifa · 2019",
+			"Granta, First Arabic Edition · 2022"
+		]
+	},
+	"contact": {
+		"heading": "Let's get in touch.",
+		"text": "For collaborations, commissions, film projects or simply to say hello.",
+		"email": "ShahdIssart@gmail.com",
+		"links": [
+			{
+				"label": "Instagram",
+				"href": "https://www.instagram.com/art.shahd/"
+			},
+			{
+				"label": "Showreel",
+				"href": "https://www.youtube.com/watch?v=SLqFtNqetHY"
+			}
+		],
+		"location": "Berlin · Haifa"
+	}
+}
