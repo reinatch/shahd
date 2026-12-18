@@ -1,28 +1,30 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import ContactBlock from '../components/ContactBlock.astro';
 import { media, site } from '../data/site';
 
 const about = site.about;
 ---
 
 <SiteLayout pageId="about">
-	<div class="about-grid">
-		<div class="portrait"><img src={media(about.portrait)} alt={site.name} /><span>{site.name}</span></div>
-		<div class="bio">
-			<h2>{about.heading}</h2>
-			<p class="muted">{about.lead}</p>
+	<div class="about-text">
+		<img class="about-portrait" src={media(about.portrait)} alt={site.name} style={`shape-outside: url(${media(about.portrait)})`} />
+		<img class="about-second" src={media(about.statementImage)} alt="" loading="lazy" />
+		<section class="beside">
+			<p class="about-lead">{about.lead}</p>
 			{about.bio.map((paragraph) => <p>{paragraph}</p>)}
-		</div>
-	</div>
-	<div class="cv-row">
-		<h3>Artist statement</h3>
-		<div>
+		</section>
+		<section class="beside">
+			<h2>Artist statement</h2>
 			{about.statement.map((paragraph) => <p>{paragraph}</p>)}
-			<img src={media(about.statementImage)} alt="" loading="lazy" />
-		</div>
-	</div>
-	<div class="cv-row">
-		<h3>Selected experience</h3>
-		<div>{about.experience.map((line) => <p>{line}</p>)}</div>
+		</section>
+		<section class="wide">
+			<h2>Selected experience</h2>
+			{about.experience.map((line) => <p>{line}</p>)}
+		</section>
+		<section class="wide">
+			<h2>{site.contact.heading}</h2>
+			<ContactBlock />
+		</section>
 	</div>
 </SiteLayout>

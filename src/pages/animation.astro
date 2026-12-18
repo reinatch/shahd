@@ -3,18 +3,27 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import { forModal, media, site, type Project } from '../data/site';
 
 const items = site.animation.items as Project[];
+// The film with a running time comes first; the order of the rest is kept.
+const order = [...items.keys()].sort((a, b) => Number(Boolean(items[b].duration)) - Number(Boolean(items[a].duration)));
+const meta = (item: Project) => [item.year !== '—' && item.year, item.role].filter(Boolean).join(' · ');
 ---
 
 <SiteLayout pageId="animation" projects={{ animation: items.map(forModal) }}>
-	<div class="space">
-		<div class="anim-grid">
-			{items.map((item, index) => (
-				<button class:list={['anim-tile', { long: item.duration }]} style={`--span:${item.span};--ratio:${item.ratio}`} data-open="animation" data-index={index} aria-label={`Open ${item.title}`}>
-					<img src={media(item.images[0])} alt={item.title} loading="lazy" />
-					<span class="play" aria-hidden="true">{item.video ? '▶' : '+'}</span>
-					{item.duration && <span class="duration">{item.duration}</span>}
-				</button>
-			))}
-		</div>
+	<div class="anim-grid">
+		{order.map((index) => (
+			<button class:list={['artbutton', 'anim-tile', { long: items[index].duration }]} data-open="animation" data-index={index} aria-label={`Open ${items[index].title}`}>
+				<span class="anim-shot">
+					<img src={media(items[index].images[0])} alt="" loading="lazy" />
+					{items[index].video && (
+						<span class="anim-badge">
+							<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z" /></svg>
+							{items[index].duration ?? 'Watch'}
+						</span>
+					)}
+				</span>
+				<div class="meta">{items[index].title}</div>
+				<small>{meta(items[index])}</small>
+			</button>
+		))}
 	</div>
 </SiteLayout>

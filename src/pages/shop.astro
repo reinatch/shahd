@@ -16,7 +16,6 @@ const items = site.shop.items as Project[];
 				{media(item.images[0])
 					? <img src={media(item.images[0])} alt={item.title} loading="lazy" />
 					: <span class="empty-art"></span>}
-				<div class="shop-kind">{item.kind}</div>
 				<div class="shop-title">{item.title}</div>
 				<small class="muted">{media(item.images[0]) ? 'View sample listing' : 'Awaiting print photograph'}</small>
 			</button>

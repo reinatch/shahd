@@ -77,6 +77,7 @@
 		"p11_0": "p11_0.webp",
 		"p7_1": "p7_1.webp",
 		"g2_0": "g2_0.webp",
+		"g2_0_cut": "g2_0-cut.webp",
 		"s4_1": "s4_1.webp",
 		"p11_2": "p11_2.webp",
 		"p9_3": "p9_3.webp",
@@ -784,8 +785,7 @@
 		]
 	},
 	"about": {
-		"portrait": "g2_0",
-		"heading": "Hello, I'm Shahd.",
+		"portrait": "g2_0_cut",
 		"lead": "Palestinian artist, animator and art director · Berlin / Haifa",
 		"bio": [
 			"Hi, I’m Shahd Issa, a Palestinian freelance art director, animator, and painter based in Berlin and Haifa. My journey started with painting and animation; and over the years, I’ve expanded into set design, motion graphics, and storytelling through visual arts.",

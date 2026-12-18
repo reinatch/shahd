@@ -1,0 +1,15 @@
+---
+/** How to reach Shahd: used by the contact page, the contact panel and the end of the about page. */
+import { site } from '../data/site';
+
+const contact = site.contact;
+---
+
+<div class="contact-block">
+	<p>{contact.text}</p>
+	<a class="contact-email" href={`mailto:${contact.email}`}>{contact.email} ↗</a>
+	<div class="contact-links">
+		{contact.links.map((link) => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
+	</div>
+	<small class="muted">{contact.location}</small>
+</div>

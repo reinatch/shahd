@@ -59,7 +59,7 @@ small { font-size: var(--t-xs); }
 .muted { color: var(--muted); }
 .underline { text-decoration: underline; text-underline-offset: 4px; }
 /* Text links get a full-height tap area without changing how they look. */
-.footer a, .contact a, .scrollhint, .reel-note a, .reel-end a, .preview-caption a, .modal p a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.footer a, .contact-block a, .scrollhint, .reel-note a, .reel-end a, .preview-caption a, .modal p a { display: inline-flex; align-items: center; min-height: var(--tap); }
 
 /* Header: the same bar on every page */
 /* Sticks exactly where it starts, so it never slides on scroll; the shadow fills the gap above it. */
@@ -125,7 +125,9 @@ small { font-size: var(--t-xs); }
 }
 /* These two pages open with their own large sentence, so the page name stays a quiet label. */
 .page-about .page-title h1, .page-contact .page-title h1 { font-family: var(--font-text); font-size: var(--t-md); letter-spacing: 0; }
-.footer { border-top: 1px solid var(--line); color: var(--muted); font-size: var(--t-xs); margin: var(--s8) 0 0; padding-top: var(--s3); display: flex; justify-content: space-between; align-items: center; min-height: var(--tap); }
+.footer { border-top: 1px solid var(--line); color: var(--muted); font-size: var(--t-xs); margin: var(--s8) 0 0; padding-top: var(--s3); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 var(--s5); min-height: var(--tap); }
+/* The maker's mark sits alone on the left; her name and address share the right. */
+.footer a:first-child { margin-right: auto; }
 .note { font-size: var(--t-xs); color: var(--muted); margin-top: var(--s4); max-width: 70ch; }
 
 /* Home */
@@ -194,22 +196,31 @@ small { font-size: var(--t-xs); }
 /* Film */
 .film-layout { display: grid; grid-template-columns: 1fr 1.25fr; gap: var(--gutter); align-items: start; }
 .film-list { display: grid; }
-.film-row { border-top: 1px solid var(--line); padding: var(--s4) 0; display: grid; grid-template-columns: 1fr auto; gap: var(--s1) var(--s4); text-align: left; width: 100%; }
+.film-row { border-top: 1px solid var(--line); padding: var(--s2) 0; display: grid; align-content: start; gap: var(--s2); text-align: left; width: 100%; }
 .film-row:last-child { border-bottom: 1px solid var(--line); }
-.film-row strong { font-family: var(--font-display); font-weight: 400; font-size: var(--t-lg); line-height: 1.15; }
-.film-row small { color: var(--muted); }
-.film-row .role { grid-column: 1 / -1; }
+.film-row strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(22px, 2vw, 28px); line-height: 1.15; text-wrap: balance; }
+/* Year and role on one line, in the page's full ink: the role is what a studio reads first. */
+.film-meta { font-size: var(--t-sm); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.film-meta span + span::before { content: ' · '; white-space: pre; }
+.film-thumb { display: none; }
+/* Dev comparison (Q on the film page): the same list without rules, or with year and role as capsules like the tabs. */
+.film-list[data-rows='none'] .film-row, .film-list[data-rows='capsules'] .film-row { border-color: transparent; }
+.film-list[data-rows='capsules'] .film-meta { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.film-list[data-rows='capsules'] .film-meta span { border: 1px solid currentColor; border-radius: 999px; padding: 3px var(--s3); font-family: var(--font-display); font-size: var(--t-xs); line-height: 1.3; text-transform: uppercase; }
+.film-list[data-rows='capsules'] .film-meta span::before { content: none; }
+#film-controls { position: fixed; }
 .film-row.active strong { color: var(--accent); }
 .film-preview { position: sticky; top: calc(var(--header-bottom) + var(--s4)); }
 .film-preview button { width: 100%; text-align: left; padding: 0; }
 .film-preview .main { aspect-ratio: 16/10; object-fit: contain; object-position: left top; }
 .preview-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin: var(--s3) 0; }
 .preview-pair img { aspect-ratio: 16/10; object-fit: contain; object-position: left top; }
-.preview-caption { display: flex; justify-content: space-between; align-items: center; margin-top: var(--s3); gap: var(--s4); }
+.preview-caption { display: flex; justify-content: flex-end; align-items: center; margin-top: var(--s3); gap: var(--s4); }
 /* Wide screens: the preview fills the height left under the bar, so the pictures and caption show without scrolling. */
 @media (min-width: 1240px) {
+	.film-layout { --film-h: max(420px, calc(100dvh - var(--header-gap) - var(--header-h) - var(--tap) - 2 * var(--s4) - var(--gutter))); }
 	.film-preview { top: calc(var(--header-bottom) + var(--tap) + 2 * var(--s4)); }
-	.film-preview button { display: flex; flex-direction: column; height: calc(100dvh - var(--header-gap) - var(--header-h) - var(--tap) - 2 * var(--s4) - var(--gutter)); min-height: 420px; }
+	.film-preview button { display: flex; flex-direction: column; height: var(--film-h); }
 	.film-preview .main { flex: 1.7 1 0; min-height: 0; width: 100%; aspect-ratio: auto; }
 	.preview-pair { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 	.preview-pair img { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
@@ -236,43 +247,65 @@ small { font-size: var(--t-xs); }
 .filter-grid img { width: 100%; height: auto; aspect-ratio: auto; }
 
 /* Animation */
-.space { position: relative; isolation: isolate; }
-.space::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 70% 15%, #b4a2ef12, transparent 50%), radial-gradient(ellipse at 15% 70%, #d27d8d0d, transparent 50%); pointer-events: none; }
-.anim-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--s6) var(--gutter); align-items: center; }
-.anim-tile { grid-column: span var(--span); position: relative; overflow: hidden; padding: 0; aspect-ratio: var(--ratio); }
-.anim-tile img { height: 100%; object-fit: cover; transition: transform .4s; }
-.anim-tile .duration { position: absolute; right: var(--s3); bottom: var(--s3); background: #0b0b14b8; color: white; padding: var(--s1) var(--s2); font-size: var(--t-xs); }
-.anim-tile .play { position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--t-lg); opacity: 0; color: white; background: #0002; }
-.anim-tile:hover .play, .anim-tile:focus-visible .play { opacity: 1; }
+/* One wide film leads; the rest sit three across, every frame the same shape and every top on one line. */
+.anim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7) var(--gutter); align-items: start; }
+.anim-shot { display: block; position: relative; overflow: hidden; aspect-ratio: 16/9; }
+.anim-tile img { height: 100%; aspect-ratio: auto; object-fit: cover; }
+/* shortcut: the lead still (moon_composite) has a white border baked into the file; this crop hides it. Remove when the still is re-exported without it. */
+.anim-tile.long img { object-position: 50% 24%; scale: 1.04; }
+/* Films that can be watched carry a small play mark, always shown: touch has no hover to reveal it. */
+.anim-badge { position: absolute; right: var(--s3); bottom: var(--s3); display: inline-flex; align-items: center; gap: var(--s2); background: #0b0b14b8; color: #fff; padding: var(--s1) var(--s2); font-size: var(--t-xs); line-height: 1.5; }
+.anim-badge svg { width: 9px; height: 9px; fill: currentColor; }
+.anim-tile .meta { font-size: var(--t-sm); color: var(--fg); }
+.anim-tile small { display: block; color: var(--muted); margin-top: var(--s1); }
 
 /* About */
-.about-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: var(--gutter); align-items: center; }
-.portrait { aspect-ratio: 3/4; max-height: 580px; display: grid; place-items: center; background: #0001; position: relative; overflow: hidden; }
-.portrait img { height: 100%; object-fit: cover; }
-.portrait span { position: absolute; bottom: var(--s4); background: #111c; color: white; padding: var(--s2) var(--s3); font-size: var(--t-xs); }
-.bio h2 { font-size: var(--t-xl); margin-bottom: var(--s5); }
-.bio p { margin: 0 0 var(--s4); max-width: 660px; }
-.cv-row { display: grid; grid-template-columns: 1fr 2fr; gap: var(--s6); border-top: 1px solid var(--line); padding: var(--s5) 0; }
-.cv-row:first-of-type { margin-top: var(--s8); }
-.cv-row h3 { font-size: var(--t-lg); }
-.cv-row p { margin-bottom: var(--s3); max-width: 70ch; }
+/* Two halves, as on the film page: the words on the left, her pictures on the right.
+   Sections are set apart by space alone; on very wide screens the page stops growing. */
+/* The pictures float right; the text beside the portrait follows her outline (shape-outside set inline, from the same file). */
+.about-text { max-width: 1440px; display: flow-root; }
+.about-text > img { float: right; clear: right; width: 47%; height: auto; margin: 0 0 var(--s2) var(--gutter); }
+.about-text .about-portrait { margin-left: 0; margin-top: calc(-1 * var(--s8)); shape-margin: var(--s5); shape-image-threshold: .4; }
+/* .about-text .beside :is(h2, .about-lead) { text-align: right; max-width: none; } */
+/* .about-text .beside p:not(.about-lead), .about-text .wide p { max-width: none; } */
+.about-text .wide { clear: both; }
+.about-text section + section { margin-top: var(--s8); }
+.about-text p { margin-bottom: var(--s3); max-width: 70ch; }
+.about-text h2, .about-lead { font-family: var(--font-display); font-size: clamp(22px, 2vw, 28px); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.about-text h2 { margin-bottom: var(--s4); }
+.about-text .about-lead { margin-bottom: var(--s5); max-width: 26ch; }
+/* Her portrait is upright; cut to the width of its half it keeps her face and loses sky and coat. */
 
 /* Contact */
 .contact { min-height: 70vh; display: grid; place-items: center; text-align: center; }
 .contact-inner { max-width: 650px; }
-.plane { width: min(240px, 55vw); margin: 0 auto var(--s5); animation: float 7s infinite ease-in-out; }
+.plane { width: min(140px, 40vw); margin: 0 auto var(--s5); animation: float 7s infinite ease-in-out; }
 .contact h2 { font-size: var(--t-2xl); margin-bottom: var(--s5); }
-.contact p { margin-bottom: var(--s4); }
-.contact-links { display: flex; justify-content: center; gap: var(--s5); font-size: var(--t-sm); margin: var(--s2) auto; }
+.contact-block p { margin-bottom: var(--s4); max-width: 44ch; }
+.contact .contact-block p { margin-inline: auto; }
+/* The address is the one thing a visitor came for, so it is the largest line after the greeting. */
+.contact-email { font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 0 var(--s5); font-size: var(--t-sm); margin: var(--s2) 0; }
+.contact .contact-links { justify-content: center; }
+/* Contact panel: a rectangle that slides in from the right over whatever page is open, in the contact page's colours.
+   It hangs under the bar with its right edge on the menu button's, where the menu itself opens. */
+.contact-panel { position: fixed; inset: var(--header-bottom) var(--edge) auto auto; z-index: 30; width: min(460px, calc(100% - 2 * var(--edge))); height: auto; max-width: none; max-height: calc(100dvh - var(--header-bottom) - var(--edge)); margin: 0; border: 0; padding: var(--s6) var(--s6) var(--s5); overflow: auto; background: var(--bg); color: var(--fg); --line: color-mix(in srgb, var(--fg) 35%, var(--bg)); box-shadow: 0 16px 60px #0006; translate: calc(100% + var(--edge)) 0; transition: translate 460ms cubic-bezier(.16, 1, .3, 1), overlay 460ms allow-discrete, display 460ms allow-discrete; }
+.contact-panel[open] { translate: 0 0; }
+/* The page behind stays as it is: no dimming. */
+.contact-panel::backdrop { background: transparent; }
+@starting-style { .contact-panel[open] { translate: calc(100% + var(--edge)) 0; } }
+.contact-panel .close { position: absolute; top: var(--s2); right: var(--s2); }
+.contact-panel h2 { font-size: var(--t-xl); margin: 0 var(--s7) var(--s5) 0; }
+body:has(.contact-panel[open]) { overflow: hidden; }
 @keyframes float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
 
 /* Shop */
 .shop-intro { margin: 0 0 var(--s6); }
 .shop-intro p { max-width: 640px; }
 .shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7) var(--gutter); align-items: start; }
-.shop-item img { aspect-ratio: 4/5; object-fit: contain; }
-.shop-kind { font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: var(--s4) 0 var(--s1); }
-.shop-title { font-family: var(--font-display); font-size: var(--t-md); line-height: 1.2; margin-bottom: var(--s2); }
+/* Each picture keeps its own shape and starts at the top of its column, as on the graphics page. */
+.shop-item img { height: auto; aspect-ratio: auto; }
+.shop-title { font-family: var(--font-display); font-size: var(--t-md); line-height: 1.2; margin: var(--s4) 0 var(--s2); }
 .shop-item small { display: block; margin-top: var(--s1); }
 
 /* Project popup */
@@ -397,16 +430,21 @@ small { font-size: var(--t-xs); }
 	.gallery-col:nth-child(3) { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; padding: 0; }
 	.gallery-col:nth-child(2) { padding-top: var(--s5); }
 	.film-layout { grid-template-columns: 1fr; gap: var(--s5); }
-	.film-preview { position: static; }
-	.film-row { padding: var(--s3) 0; }
+	/* Phones have no hover to drive the preview, so each project carries its own small picture instead. */
+	.film-preview { display: none; }
+	.film-row { padding: var(--s2) 0; grid-template-columns: 76px 1fr; column-gap: var(--s4); align-content: center; }
+	.film-thumb { display: block; grid-row: span 2; align-self: center; aspect-ratio: 4/3; object-fit: cover; }
+	.film-row:not(:has(.film-thumb)) { grid-template-columns: 1fr; }
 	.filter-grid { columns: 2; }
 	.filter-grid .artbutton { margin-bottom: var(--s6); }
-	.anim-grid { gap: var(--s4); }
-	.anim-tile { grid-column: span 6; }
-	.anim-tile.long { grid-column: span 12; }
-	.about-grid { grid-template-columns: 1fr; gap: var(--s6); }
-	.portrait { max-height: 440px; max-width: 420px; }
-	.cv-row { grid-template-columns: 1fr; gap: var(--s3); }
+	.anim-grid { grid-template-columns: 1fr; gap: var(--s6); }
+	/* Phones: her portrait first, then the words, then the second picture. */
+	.about-text { display: flex; flex-direction: column; }
+	.about-text > img, .about-text .about-portrait { width: 100%; margin: 0 0 var(--s6); }
+	.about-text .beside :is(h2, .about-lead) { text-align: left; }
+	.about-text .about-second { order: 1; margin: var(--s6) 0 0; }
+	.about-text section + section { margin-top: var(--s7); }
+	.contact-panel { padding: var(--s5) var(--s4) var(--s4); }
 	.modal { padding: var(--s2); }
 	.modal-inner { padding: 0 var(--gutter) var(--s5); max-height: calc(100vh - var(--s4)); }
 	.modal-gallery { gap: var(--s2); }
@@ -417,5 +455,5 @@ small { font-size: var(--t-xs); }
 }
 @media (prefers-reduced-motion: reduce) {
 	/* Deliberate exceptions: the home scroll hint keeps its bob and fade, and the menu its short fade, like the hair scene. */
-	*:not(.scrollhint, .menu, .primary, .primary a), *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+	*:not(.scrollhint, .menu, .primary, .primary a, .contact-panel), *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

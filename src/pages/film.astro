@@ -7,13 +7,21 @@ const previews = films.map((film) => ({ title: film.title, images: film.images.s
 ---
 
 <SiteLayout pageId="film" projects={{ film: films.map(forModal) }}>
+	<details class="rig-controls" id="film-controls" open hidden>
+		<summary>Film rows</summary>
+		<div class="rig-controls__panel">
+			<label class="rig-controls__check"><input type="radio" name="film-rows" value="lines" /> Lines between projects</label>
+			<label class="rig-controls__check"><input type="radio" name="film-rows" value="none" /> No lines</label>
+			<label class="rig-controls__check"><input type="radio" name="film-rows" value="capsules" /> Year and role in capsules</label>
+		</div>
+	</details>
 	<div class="film-layout">
-		<div class="film-list">
+		<div class="film-list" data-rows="capsules">
 			{films.map((film, index) => (
 				<button class:list={['film-row', { active: index === 0 }]} data-film={index} data-open="film" data-index={index}>
+					{media(film.images[0]) && <img class="film-thumb" src={media(film.images[0])} alt="" loading="lazy" />}
 					<strong>{film.title}</strong>
-					<small>{film.year}</small>
-					<small class="role">{film.role}</small>
+					<small class="film-meta">{[film.year, film.role].filter((part) => part && part !== '—').map((part) => <span>{part}</span>)}</small>
 				</button>
 			))}
 		</div>
@@ -24,7 +32,7 @@ const previews = films.map((film) => ({ title: film.title, images: film.images.s
 					<img src={previews[0].images[1]} alt="" />
 					<img src={previews[0].images[2]} alt="" />
 				</div>
-				<div class="preview-caption"><span>{films[0].title}</span><small>View project ↗</small></div>
+				<div class="preview-caption"><small>View project ↗</small></div>
 			</button>
 		</div>
 	</div>
@@ -45,11 +53,25 @@ const previews = films.map((film) => ({ title: film.title, images: film.images.s
 				img.hidden = !src;
 				if (src) img.src = src;
 			});
-			preview.querySelector('.preview-caption span')!.textContent = previews[index].title;
 		}
 		rows.forEach((row, index) => {
 			row.addEventListener('pointerenter', () => show(index));
 			row.addEventListener('focus', () => show(index));
+		});
+		// Q opens a small panel, as on the paintings page, to compare three ways of setting the list.
+		const panel = document.querySelector<HTMLElement>('#film-controls')!;
+		const list = document.querySelector<HTMLElement>('.film-list')!;
+		const choices = [...document.querySelectorAll<HTMLInputElement>('input[name="film-rows"]')];
+		const apply = (style: string) => {
+			list.dataset.rows = style;
+			for (const choice of choices) choice.checked = choice.value === style;
+		};
+		const saved = localStorage.getItem('film-rows');
+		apply(choices.some((choice) => choice.value === saved) ? saved! : 'capsules');
+		for (const choice of choices) choice.addEventListener('change', () => { localStorage.setItem('film-rows', choice.value); apply(choice.value); });
+		if (import.meta.env.DEV) document.addEventListener('keydown', (event) => {
+			const editing = event.target instanceof HTMLElement && event.target.closest('input, textarea, select');
+			if (!editing && !event.metaKey && !event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'q') panel.hidden = !panel.hidden;
 		});
 	</script>
 </SiteLayout>
