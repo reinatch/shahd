@@ -2,11 +2,15 @@ import type { HeroObject, HeroStrand } from '../data/heroScene';
 
 /**
  * Home scene renderer. Framework-free WebGL so the painting is shown unlit and
- * colour-accurate: one full-screen pass for the whole painting (with breathing
- * and blinking), left untouched, then a cut-out copy of each hair strand drawn
- * over it as a ribbon that bends toward the pointer. The painted hair stays
- * underneath, and the navigation objects sit behind or in front of the copies.
+ * colour-accurate: one full-screen pass for the still layers (with breathing,
+ * blinking and eyes that follow the pointer), then each hair strand's cut-out
+ * as a ribbon that bends toward the pointer. The navigation objects sit between
+ * the back and front strands, or on top. The canvas is transparent where
+ * nothing is painted: the page's background colour is the painting's.
  */
+
+/** A cut-out image and where it sits in the painting (x, y, width, height as fractions). */
+interface Cut { src: string; box: number[] }
 
 export interface HeroSceneSettings {
 	/** FK: how strongly each strand leans toward the pointer's side (1 = default). */
@@ -21,6 +25,8 @@ export interface HeroSceneSettings {
 	tucked: boolean[];
 	/** Draw the outline of each cut strand over the painting (dev only). */
 	outline: boolean;
+	/** Per strand: false = it holds its painted pose. */
+	moving: boolean[];
 }
 
 export interface HeroSceneOptions {
@@ -29,7 +35,11 @@ export interface HeroSceneOptions {
 	/** One positioned link per object, in the same order. */
 	hotspots: HTMLElement[];
 	base: string;
+	/** Painting size in pixels, and the still layers as one image. */
 	image: { src: string; width: number; height: number };
+	eyes: { balls: Cut; front: Cut; openings: number[][] };
+	/** The body and what covers it, stacked in one image; box is where one half sits. */
+	body: Cut;
 	objects: HeroObject[];
 	strands: HeroStrand[];
 	settings: HeroSceneSettings;
@@ -37,35 +47,49 @@ export interface HeroSceneOptions {
 
 const SEG = 44;
 const MAX_OBJECTS = 4;
-/** Texture slot shared by the strand images: 0 is the painting, 1-4 the objects. */
-const STRAND_UNIT = 5;
+/** Texture slots: 0 is the painting, 1-4 the objects, 5 is shared by the strands and the body, 6-7 the eyes. */
+const STRAND_UNIT = 5, BALLS_UNIT = 6, EYE_FRONT_UNIT = 7;
 
 const BASE_VERT = `attribute vec2 a;varying vec2 uv;void main(){uv=(a+1.)*.5;gl_Position=vec4(a,0.,1.);}`;
 
 const BASE_FRAG = `precision highp float;
 varying vec2 uv;
-uniform sampler2D uHero,uO0,uO1,uO2,uO3;
-uniform vec2 uScale,uOffset,uMouse;
+uniform sampler2D uHero,uO0,uO1,uO2,uO3,uBalls,uFront,uBody;
+uniform vec2 uScale,uOffset,uMouse,uLook;
+uniform vec4 uBallBox,uFrontBox,uBodyBox,uEyeL,uEyeR; // boxes: x, y, w, h; eyes: centre x, y, half w, half h
 uniform float uTime,uBlink,uAspect,uObjOnly;
 uniform vec4 uObj[4];   // x, y, width, rotation
 uniform vec3 uObjB[4];  // image aspect, tucked flag, float phase
 uniform float uOn[4];
 
-vec2 breathe(vec2 p){
-  // only the girl moves, strongest at the shoulders
-  float body=smoothstep(.36,.08,length((p-vec2(.85,.86))*vec2(1.,1.5)));
-  p.y+=sin(uTime*1.08)*.0032*body;
-  return clamp(p,vec2(.001),vec2(.999));
+// Only her body breathes: shoulders rise, arms stay on the ground. uBody holds two halves,
+// the body layer on top and what is painted over it (hair base, grass) underneath; the
+// still painting in col has no body, so it is slid in between the two.
+vec4 body(vec4 col,vec2 p){
+  vec2 f=(p-uBodyBox.xy)/uBodyBox.zw;
+  if(f.x<0.||f.x>1.||f.y<0.||f.y>1.)return col;
+  float lift=(sin(uTime*1.08)*.5+.5)*.0018*smoothstep(.65,.1,f.y);
+  vec4 b=texture2D(uBody,vec2(f.x,clamp(f.y+lift/uBodyBox.w,.004,.996)*.5));
+  vec4 over=texture2D(uBody,vec2(f.x,.5+clamp(f.y,.004,.996)*.5));
+  return col*(1.-b.a)+over*b.a+b*(1.-over.a);
 }
-vec3 eyelid(vec3 col,vec2 p,vec2 c){
-  vec2 e=(p-c)/vec2(.0195,.0185);
-  float inside=1.-smoothstep(.80,1.05,length(e));
-  float edge=mix(-1.25,1.05,uBlink);
-  float lid=inside*(1.-smoothstep(edge-.12,edge,e.y))*step(.02,uBlink);
-  vec3 skin=texture2D(uHero,c+vec2(0.,.040)).rgb;
-  col=mix(col,skin*.985,lid);
-  float lash=inside*smoothstep(.30,0.,abs(e.y-edge))*smoothstep(.05,.5,uBlink);
-  return mix(col,vec3(.33,.21,.18),lash*.85);
+// Everything here is masked to the two eye openings: the gaps in what is painted over the eyeballs.
+vec4 eyes(vec4 col,vec2 p){
+  vec2 f=(p-uFrontBox.xy)/uFrontBox.zw;
+  if(f.x<0.||f.x>1.||f.y<0.||f.y>1.)return col;
+  float hole=1.-texture2D(uFront,f).a;
+  vec2 b=(p-uLook-uBallBox.xy)/uBallBox.zw;
+  vec4 ball=(b.x<0.||b.x>1.||b.y<0.||b.y>1.)?vec4(0.):texture2D(uBalls,b);
+  col.rgb=col.rgb*(1.-ball.a*hole)+ball.rgb*hole;
+  // the lid: skin coming down over the opening, with a lash line on its edge
+  vec4 E=p.x<(uEyeL.x+uEyeR.x)*.5?uEyeL:uEyeR;
+  float ey=(p.y-E.y)/E.w, edge=mix(-1.5,1.4,uBlink);
+  float lid=hole*(1.-smoothstep(edge-.3,edge,ey))*step(.02,uBlink);
+  vec3 skin=texture2D(uHero,E.xy+vec2(0.,E.w*4.)).rgb;
+  col.rgb=mix(col.rgb,skin*.97,lid);
+  float lash=hole*smoothstep(.4,0.,abs(ey-edge))*smoothstep(.05,.5,uBlink);
+  col.rgb=mix(col.rgb,vec3(.09,.04,.06),lash*.9);
+  return col;
 }
 vec4 obj(sampler2D t,vec4 o,vec3 b,vec2 p){
   vec2 c=o.xy+vec2(0.,sin(uTime*.9+b.z)*.008)+(uMouse-vec2(.5))*.012*(1.-b.y);
@@ -87,10 +111,7 @@ void main(){
     acc=over(acc,obj(uO3,uObj[3],uObjB[3],p),uOn[3]);
     gl_FragColor=acc; return;
   }
-  vec3 hero=texture2D(uHero,breathe(p)).rgb;
-  hero=eyelid(hero,p,vec2(.8014,.7450));
-  hero=eyelid(hero,p,vec2(.8589,.7439));
-  gl_FragColor=vec4(hero,1.);
+  gl_FragColor=body(eyes(texture2D(uHero,p),p),p);
 }`;
 
 const RIBBON_VERT = `attribute vec2 aPos;attribute vec2 aUV;attribute vec2 aST;
@@ -99,17 +120,15 @@ void main(){vUV=aUV;vST=aST;vec2 q=(aPos/uSize-uOffset)/uScale;gl_Position=vec4(
 
 const RIBBON_FRAG = `precision highp float;
 varying vec2 vUV;varying vec2 vST;
-uniform sampler2D uStrand;uniform float uKind,uSeed;
+uniform sampler2D uStrand;uniform float uKind,uSeed;uniform vec4 uCrop;
 float h1(float x){return fract(sin(x*127.1)*43758.5453);}
 float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
 void main(){
   float s=vST.x,v=vST.y;
   float ramp=smoothstep(0.,.28,s);          // generated hair starts away from the root
   if(uKind<1.5){                             // 1: the cut strand's own pixels on the bent ribbon
-    // the image is premultiplied; fade the ribbon's sides, and fade out toward the painting's
-    // border, where the cut-out ends in a straight line that would show once the strand bends
-    vec2 inside=smoothstep(vec2(0.),vec2(.07),vUV)*smoothstep(vec2(0.),vec2(.07),1.-vUV);
-    gl_FragColor=texture2D(uStrand,vUV)*(1.-smoothstep(.85,1.,abs(v)))*inside.x*inside.y;
+    // the image is premultiplied; fade the ribbon's sides
+    gl_FragColor=texture2D(uStrand,(vUV-uCrop.xy)/uCrop.zw)*(1.-smoothstep(.85,1.,abs(v)));
   }else if(uKind>2.5){                       // 3: outline of the cut, for tuning
     float line=max(smoothstep(.90,.96,abs(v)),smoothstep(.06,0.,abs(v))*.6);
     line=max(line,smoothstep(.012,0.,s)+smoothstep(.988,1.,s));
@@ -139,6 +158,8 @@ interface Strand {
 	buf: WebGLBuffer;
 	/** The strand's cut-out image, once loaded. */
 	tex: WebGLTexture | null;
+	box: number[];
+	front: boolean;
 	bend: number;
 	vel: number;
 	/** Per-joint angle offsets from the IK reach, eased over time. */
@@ -181,11 +202,11 @@ function loadImage(src: string) {
 
 /** Starts the scene. Returns a handle to update settings or tear it down; null if WebGL is unavailable. */
 export function mountHeroScene(options: HeroSceneOptions) {
-	const { stage, canvas, hotspots, image, base } = options;
+	const { stage, canvas, hotspots, image, eyes, body, base } = options;
 	const objects = options.objects.slice(0, MAX_OBJECTS);
 	let settings = options.settings;
 	const W = image.width, H = image.height, ASPECT = W / H;
-	const glContext = canvas.getContext('webgl', { alpha: false, antialias: false });
+	const glContext = canvas.getContext('webgl', { alpha: true, antialias: false });
 	if (!glContext) return null;
 	const gl: WebGLRenderingContext = glContext;
 	let disposed = false, raf = 0;
@@ -247,7 +268,7 @@ export function mountHeroScene(options: HeroSceneOptions) {
 		// The rest-pose positions double as texture coordinates into the painting.
 		const withUV = (v: Float32Array) => { for (let i = 0; i < v.length; i += 6) { v[i + 2] = v[i] / W; v[i + 3] = v[i + 1] / H; } return v; };
 		return {
-			rest, hw, ang, len, tex: null,
+			rest, hw, ang, len, tex: null, box: src.box, front: src.front,
 			data: withUV(ribbonVerts(rest, hw, 1)),
 			buf: gl.createBuffer()!,
 			bend: 0, vel: 0, ik: new Float32Array(SEG), seed: n * 1.37 + .4,
@@ -323,16 +344,19 @@ export function mountHeroScene(options: HeroSceneOptions) {
 		if (!w || !h) return;
 		canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
 		gl.viewport(0, 0, canvas.width, canvas.height);
-		const cover = Math.max(w / W, h / H), sx = w / (W * cover), sy = h / (H * cover);
-		view = { sx, sy, ox: Math.min(Math.max(.83 - .62 * sx, 0), 1 - sx), oy: (1 - sy) * .6, w, h, narrow: sx < .8 };
+		// 6% past "cover": the strands are cut straight at the painting's left, right and top
+		// edges, and that cut would swing into view when they bend. It stays just off screen.
+		const cover = Math.max(w / W, h / H) * 1.06, sx = w / (W * cover), sy = h / (H * cover), edge = .028;
+		// She lies on the bottom edge, so that edge always stays; a wide screen crops the top of the hair.
+		view = { sx, sy, ox: Math.min(Math.max(.82 - .62 * sx, edge), 1 - sx - edge), oy: 1 - sy, w, h, narrow: sx < .8 };
 	}
 	const placed = (o: HeroObject) => view.narrow
 		? { x: view.ox + view.sx * o.mx, y: o.my, w: Math.min(view.sx * .26, o.w) } // never larger than on a wide screen
-		: { x: o.x, y: o.y, w: o.w };
+		: { x: o.x, y: Math.max(o.y, view.oy + view.sy * .16), w: o.w }; // a very wide screen crops the top: keep the links in view
 
 	// Pointer: the hair follows a slow, heavy copy of it.
 	const restPoint = { x: .45, y: .40 };
-	let target = { ...restPoint }, mouse = { ...restPoint }, lastInput = -1e9;
+	let target = { ...restPoint }, mouse = { ...restPoint }, look = { ...restPoint }, lastInput = -1e9;
 	function onPoint(e: PointerEvent) {
 		const r = stage.getBoundingClientRect();
 		if (e.clientY < r.top || e.clientY > r.bottom) return;
@@ -360,9 +384,13 @@ export function mountHeroScene(options: HeroSceneOptions) {
 		gl.vertexAttribPointer(baseLoc, 2, gl.FLOAT, false, 0, 0);
 		gl.uniform1fv(U('uOn'), on);
 		gl.uniform1f(U('uObjOnly'), objectsOnly ? 1 : 0);
+		// WebGL only promises 8 texture slots, so the body borrows the strands' slot for this pass.
+		gl.activeTexture(gl.TEXTURE0 + STRAND_UNIT);
+		gl.bindTexture(gl.TEXTURE_2D, bodyTex);
 		gl.drawArrays(gl.TRIANGLES, 0, 6);
 	}
-	function drawRibbons(kind: number) {
+	/** front: only the strands painted above the objects, or only those below; omit for all. */
+	function drawRibbons(kind: number, front?: boolean) {
 		gl.useProgram(ribbonProg);
 		useAttribs([rLoc.pos, rLoc.uv, rLoc.st]);
 		gl.uniform2f(RU('uScale'), view.sx, view.sy);
@@ -372,6 +400,8 @@ export function mountHeroScene(options: HeroSceneOptions) {
 		gl.uniform1f(RU('uKind'), kind);
 		gl.activeTexture(gl.TEXTURE0 + STRAND_UNIT);
 		for (const st of strands) {
+			if (front !== undefined && st.front !== front) continue;
+			gl.uniform4fv(RU('uCrop'), st.box);
 			gl.bindTexture(gl.TEXTURE_2D, st.tex);
 			gl.bindBuffer(gl.ARRAY_BUFFER, st.buf);
 			gl.vertexAttribPointer(rLoc.pos, 2, gl.FLOAT, false, 24, 0);
@@ -394,6 +424,12 @@ export function mountHeroScene(options: HeroSceneOptions) {
 		if (now - lastInput > 3000) target = { x: restPoint.x + Math.sin(t * .23) * .22, y: restPoint.y + Math.sin(t * .31 + 1) * .16 };
 		const k = 1 - Math.exp(-dt * 1.8);
 		mouse.x += (target.x - mouse.x) * k; mouse.y += (target.y - mouse.y) * k;
+		// Her eyes are quicker than her hair. Offsets are in painting pixels from the painted
+		// pose, which already looks left: little room that way, more to the right and up.
+		const quick = 1 - Math.exp(-dt * 7);
+		look.x += (target.x - look.x) * quick; look.y += (target.y - look.y) * quick;
+		const [eyeL, eyeR] = eyes.openings;
+		const lookX = Math.max(-2, Math.min(16, (look.x - .45) * 30)), lookY = Math.max(-3.5, Math.min(4, (look.y - eyeL[1]) * 22));
 
 		gl.useProgram(baseProg);
 		gl.uniform2f(U('uScale'), view.sx, view.sy);
@@ -402,7 +438,14 @@ export function mountHeroScene(options: HeroSceneOptions) {
 		gl.uniform1f(U('uTime'), t);
 		gl.uniform1f(U('uBlink'), blinkValue(now));
 		gl.uniform1f(U('uAspect'), ASPECT);
-		const tucked = objects.map((o, i) => (settings.tucked[i] ?? o.tucked) ? 1 : 0);
+		gl.uniform2f(U('uLook'), lookX / W, lookY / H);
+		gl.uniform4fv(U('uBallBox'), eyes.balls.box);
+		gl.uniform4fv(U('uFrontBox'), eyes.front.box);
+		gl.uniform4fv(U('uBodyBox'), body.box);
+		gl.uniform4fv(U('uEyeL'), eyeL);
+		gl.uniform4fv(U('uEyeR'), eyeR);
+		// On a narrow screen the objects leave their painted places, so no strand is meant to cover them.
+		const tucked = objects.map((o, i) => !view.narrow && (settings.tucked[i] ?? o.tucked) ? 1 : 0);
 		objects.forEach((o, i) => {
 			const p = placed(o);
 			gl.uniform4f(U(`uObj[${i}]`), p.x, p.y, p.w, o.rot);
@@ -416,31 +459,43 @@ export function mountHeroScene(options: HeroSceneOptions) {
 		});
 		const pad = (list: number[]) => [...list, 0, 0, 0, 0].slice(0, 4);
 		const mousePx = [mouse.x * W, mouse.y * H];
-		for (const st of strands) bendStrand(st, mousePx, t, dt, settings.follow, settings.idle, settings.reach);
+		strands.forEach((st, i) => {
+			const on = settings.moving[i] ?? true ? 1 : 0; // a strand switched off settles back into its painted pose
+			bendStrand(st, mousePx, t, dt, settings.follow * on, settings.idle * on, settings.reach * on);
+		});
 
+		const hair = settings.hair === 'paint' ? 1 : 2;
 		gl.disable(gl.BLEND);
-		drawBase([0, 0, 0, 0], false);                 // the whole painting, hair included
+		drawBase([0, 0, 0, 0], false);                 // the still layers; also clears the canvas
 		gl.enable(gl.BLEND);
+		drawRibbons(hair, false);                      // strands painted behind the objects
 		drawBase(pad(tucked), true);                   // objects tucked into the hair
-		drawRibbons(settings.hair === 'paint' ? 1 : 2); // the cut strands, moving over it
+		drawRibbons(hair, true);                       // strands painted in front of them
 		drawBase(pad(tucked.map((b) => 1 - b)), true); // objects on top
 		if (settings.outline) drawRibbons(3);
 	}
 
-	let objectAspects: number[] = [];
+	let objectAspects: number[] = [], bodyTex: WebGLTexture | null = null;
 	const url = (path: string) => `${base}${path}`;
 	Promise.all([
 		loadImage(url(image.src)),
 		Promise.all(objects.map((o) => loadImage(url(o.src)))),
 		Promise.all(options.strands.map((st) => loadImage(url(st.src)))),
-	]).then(([hero, imgs, cuts]) => {
+		Promise.all([eyes.balls, eyes.front, body].map((cut) => loadImage(url(cut.src)))),
+	]).then(([hero, imgs, cuts, [balls, front, bodyImg]]) => {
 		if (disposed) return;
-		texture(0, hero);
+		texture(0, hero, true);
+		texture(BALLS_UNIT, balls, true);
+		texture(EYE_FRONT_UNIT, front, true);
+		bodyTex = texture(STRAND_UNIT, bodyImg, true);
 		imgs.forEach((img, i) => texture(i + 1, img));
 		objectAspects = imgs.map((img) => img.naturalWidth / img.naturalHeight);
 		cuts.forEach((img, i) => { strands[i].tex = texture(STRAND_UNIT, img, true); });
 		gl.useProgram(baseProg);
 		['uHero', 'uO0', 'uO1', 'uO2', 'uO3'].forEach((n, i) => gl.uniform1i(U(n), i));
+		gl.uniform1i(U('uBalls'), BALLS_UNIT);
+		gl.uniform1i(U('uFront'), EYE_FRONT_UNIT);
+		gl.uniform1i(U('uBody'), STRAND_UNIT);
 		resize();
 		addEventListener('resize', resize);
 		addEventListener('pointermove', onPoint);

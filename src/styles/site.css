@@ -59,7 +59,7 @@ small { font-size: var(--t-xs); }
 .muted { color: var(--muted); }
 .underline { text-decoration: underline; text-underline-offset: 4px; }
 /* Text links get a full-height tap area without changing how they look. */
-.footer a, .contact a, .scrollhint, .preview-caption a, .modal p a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.footer a, .contact a, .scrollhint, .reel-note a, .reel-end a, .preview-caption a, .modal p a { display: inline-flex; align-items: center; min-height: var(--tap); }
 
 /* Header: the same bar on every page */
 /* Sticks exactly where it starts, so it never slides on scroll; the shadow fills the gap above it. */
@@ -75,7 +75,8 @@ small { font-size: var(--t-xs); }
 /* The four kinds of work sit in the bar on wide screens; everything else is in the menu. */
 .primary { display: none; margin-left: auto; gap: var(--s5); }
 .primary a { display: inline-flex; align-items: center; min-height: var(--tap); font-family: var(--font-display); font-size: var(--t-nav); white-space: nowrap; text-transform: uppercase; }
-.primary a:hover, .primary a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+/* Home only, below wide screens it is pushed to the right beside the menu button. */
+.primary a:hover, .primary a[aria-current='page'], .hero-hot:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 @media (min-width: 1240px) {
 	/* The links shrink with the window so the menu never reaches further than 45% from the right edge. */
 	:root { --t-nav: clamp(12px, .98vw, 20px); }
@@ -83,13 +84,16 @@ small { font-size: var(--t-xs); }
 	.menu a.work { display: none; }
 	/* Home: the floating objects already lead to these pages, so the four links stay hidden until the menu opens. */
 	/* Each link travels leftward from the menu button to its place, the nearest one first. */
-	.home .primary { visibility: hidden; transition: visibility 0s 550ms; }
+	/* Hidden with opacity, not visibility, so the keyboard always reaches them; focus shows them like an open menu does. */
+	.home .site-header .primary { pointer-events: none; }
 	.home .primary a { opacity: 0; translate: 56px 0; transition: opacity 260ms var(--ease), translate 400ms var(--ease); }
 	.home .primary a:nth-last-child(2) { transition-delay: 50ms; }
 	.home .primary a:nth-last-child(3) { transition-delay: 100ms; }
 	.home .primary a:nth-last-child(4) { transition-delay: 150ms; }
-	.home .site-header:has(.menu:not([hidden])) .primary { visibility: visible; transition-delay: 0s; }
-	.home .site-header:has(.menu:not([hidden])) .primary a { opacity: 1; translate: none; }
+	.home .site-header:has(.menu:not([hidden]), .primary a:focus-visible) .primary { pointer-events: auto; }
+	.home .site-header:has(.menu:not([hidden]), .primary a:focus-visible) .primary a { opacity: 1; translate: none; }
+	/* Home: the small links are heavier to hold over the painting. */
+	.home .site-header nav a { font-weight: 600; }
 }
 
 /* Menu: a dropdown under the button, every link the same size */
@@ -127,29 +131,36 @@ small { font-size: var(--t-xs); }
 /* Home */
 .home .site-header { position: fixed; top: var(--header-gap); left: 0; right: 0; margin-top: 0; background: transparent; box-shadow: none; pointer-events: none; }
 /* Home: no panel behind the text, so a soft dark halo keeps it readable over the pale hair. */
-.home .site-header a { text-shadow: 0 0 2px var(--bg), 0 0 10px var(--bg), 0 0 22px var(--bg); }
+.home .site-header a, .scrollhint, .hero-hot span { text-shadow: 0 0 2px var(--bg), 0 0 10px var(--bg), 0 0 22px var(--bg); }
 .home .hamburger { filter: drop-shadow(0 0 2px var(--bg)) drop-shadow(0 0 8px var(--bg)); }
 .home .site-header > * { pointer-events: auto; }
 .home-pin { position: relative; }
 .hero-stage { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; background: #120712; }
 /* The still painting sits behind the canvas, framed like the scene, and shows until WebGL is ready (or if it never is). */
-.hero-scene { position: absolute; inset: 0; background: right 60% / cover no-repeat; }
+.hero-scene { position: absolute; inset: 0; background: 82% bottom / cover no-repeat; }
 .hero-scene canvas:not([data-ready]) { visibility: hidden; }
+/* Once the scene draws, the still picture behind it must go: the canvas is see-through between the strands. */
+.hero-scene:has(canvas[data-ready]) { background-image: none !important; }
 .hero-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hero-hot { position: absolute; z-index: 2; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
-.hero-hot span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; color: #fff5e8; background: #160b17c9; padding: var(--s2) var(--s3); font-size: var(--t-xs); line-height: 1.2; opacity: 0; transition: opacity .25s; }
-.hero-hot:hover span, .hero-hot:focus-visible span { opacity: 1; }
+/* Each object carries its name at every size, so it reads as a way in; keyboard focus rings the name, not the wide circle. */
+.hero-hot span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); white-space: nowrap; color: #fff5e8; font-family: var(--font-display); font-size: var(--t-xs); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; line-height: 1.2; }
+.hero-hot:focus-visible { outline: none; }
+.hero-hot:focus-visible span { outline: 2px solid currentColor; outline-offset: 4px; }
 /* The hint is the size of the menu links, bobs gently, and fades out once the showreel is on screen (index.astro adds .at-reel). */
 .scrollhint { position: absolute; bottom: var(--s4); left: var(--edge); z-index: 4; font-size: var(--t-nav); color: #fff4e4; letter-spacing: .03em; transition: opacity 300ms var(--ease), visibility 300ms; animation: hint-bob 1.8s ease-in-out infinite; }
 .scrollhint.at-reel { opacity: 0; visibility: hidden; }
 @keyframes hint-bob { 50% { translate: 0 6px; } }
-.showreel { position: relative; z-index: 5; background: transparent; padding: var(--s9) var(--edge) var(--s8); text-align: center; }
+/* Frosted glass over the painting keeps the heading and links readable while the hair moves; it fades in at the top edge. */
+.showreel::before { content: ''; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); mask-image: linear-gradient(transparent, #000 var(--s8)); }
+.showreel { position: relative; z-index: 5; padding: var(--s9) var(--edge) var(--s8); text-align: center; }
 .showreel h2 { font-size: var(--t-xl); margin: 0 0 var(--s6); }
 .reel { max-width: 1000px; margin: auto; aspect-ratio: 16/9; background: #251623; display: grid; place-items: center; position: relative; overflow: hidden; }
-.reel img { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: .35; }
-.reel button { position: relative; border: 1px solid #f1dcc9; border-radius: 50%; width: 76px; height: 76px; font-size: var(--t-lg); }
-.reel-note { margin-top: var(--s4); font-size: var(--t-xs); color: var(--muted); }
+.reel img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+.reel button { position: relative; background: color-mix(in srgb, var(--bg) 65%, transparent); border: 1px solid #f1dcc9; border-radius: 50%; width: 76px; height: 76px; font-size: var(--t-lg); }
+.reel-note { margin-top: var(--s2); font-size: var(--t-sm); }
+.reel-end { margin-top: var(--s6); font-family: var(--font-display); font-size: var(--t-lg); }
 
 /* Artwork buttons, shared by galleries */
 .artbutton { display: block; text-align: left; width: 100%; padding: 0; }
@@ -282,7 +293,8 @@ small { font-size: var(--t-xs); }
 .modal-video { position: relative; aspect-ratio: 16/9; background: #09080e; overflow: hidden; display: grid; place-items: center; }
 .modal-video img { height: 100%; object-fit: cover; }
 .modal-video button { position: absolute; font-size: var(--t-lg); background: #111b; color: #fff; border-radius: 50%; width: 72px; height: 72px; }
-.modal-video iframe, .reel iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* The player lies over the poster, which shows until YouTube has painted. */
+.modal-video iframe, .reel iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
 /* Pages cross-fade into each other; the name stays put in the bar.
    Browsers without page transitions, and visitors who ask for less motion, get a normal page change. */
@@ -377,7 +389,9 @@ small { font-size: var(--t-xs); }
 	body:has(.menu:not([hidden])) { overflow: hidden; }
 	.page-title { margin: var(--s2) 0 var(--s5); }
 	.hero-stage { min-height: 570px; }
-	.hero-hot span { opacity: 1; padding: var(--s1) var(--s2); }
+	/* Room for Contact beside her name; on the narrowest phones it stays in the menu only. */
+	.site-header { gap: var(--s3); }
+	.brand { white-space: nowrap; }
 	.gallery { grid-template-columns: 1fr 1fr; }
 	.gallery-col { gap: var(--gutter); }
 	.gallery-col:nth-child(3) { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; padding: 0; }

@@ -43,18 +43,18 @@
 			"sub": true
 		},
 		{
-			"id": "about",
-			"name": "About",
-			"path": "about/",
-			"bg": "#C0A9B3",
-			"fg": "#382432"
-		},
-		{
 			"id": "contact",
 			"name": "Contact",
 			"path": "contact/",
 			"bg": "#112F2C",
 			"fg": "#FDD4BD"
+		},
+		{
+			"id": "about",
+			"name": "About",
+			"path": "about/",
+			"bg": "#C0A9B3",
+			"fg": "#382432"
 		},
 		{
 			"id": "shop",

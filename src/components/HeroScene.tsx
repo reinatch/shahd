@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { HERO_IMAGE, heroObjects, heroStrands } from '../data/heroScene';
+import { HERO_BACKGROUND, HERO_BASE, HERO_IMAGE, heroBody, heroEyes, heroObjects, heroStrands } from '../data/heroScene';
 import { mountHeroScene, type HeroSceneSettings } from '../scene/heroScene';
 
 /**
@@ -19,6 +19,7 @@ export default function HeroScene({ base }: { base: string }) {
 		hair: 'paint',
 		tucked: heroObjects.map((object) => object.tucked),
 		outline: false,
+		moving: heroStrands.map(() => true),
 	});
 
 	useEffect(() => {
@@ -30,7 +31,9 @@ export default function HeroScene({ base }: { base: string }) {
 				canvas: canvas.current,
 				hotspots: [...stage.current.querySelectorAll<HTMLElement>('.hero-hot')],
 				base,
-				image: HERO_IMAGE,
+				image: { ...HERO_IMAGE, src: HERO_BASE },
+				eyes: heroEyes,
+				body: heroBody,
 				objects: heroObjects,
 				strands: heroStrands,
 				settings,
@@ -61,7 +64,7 @@ export default function HeroScene({ base }: { base: string }) {
 	const set = (patch: Partial<HeroSceneSettings>) => setSettings((current) => ({ ...current, ...patch }));
 
 	return (
-		<div className="hero-scene" ref={stage} style={{ backgroundImage: `url(${base}${HERO_IMAGE.src})` }}>
+		<div className="hero-scene" ref={stage} style={{ backgroundColor: HERO_BACKGROUND, backgroundImage: `url(${base}${HERO_IMAGE.src})` }}>
 			<canvas ref={canvas} aria-hidden="true" />
 			{heroObjects.map((object) => (
 				<a
@@ -101,6 +104,19 @@ export default function HeroScene({ base }: { base: string }) {
 								<span>Idle drift<output>{settings.idle.toFixed(2)}</output></span>
 								<input type="range" min={0} max={2.5} step={.01} value={settings.idle} onChange={(event) => set({ idle: Number(event.target.value) })} />
 							</label>
+						</fieldset>
+						<fieldset>
+							<legend>Moving strands</legend>
+							{heroStrands.map((strand, index) => (
+								<label key={strand.src} className="rig-controls__check">
+									<input
+										type="checkbox"
+										checked={settings.moving[index]}
+										onChange={(event) => set({ moving: settings.moving.map((value, i) => (i === index ? event.target.checked : value)) })}
+									/>
+									{strand.label}
+								</label>
+							))}
 						</fieldset>
 						<fieldset>
 							<legend>Hair passes in front of</legend>

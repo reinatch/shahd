@@ -1,15 +1,39 @@
 /**
  * Home scene data: the painting, the navigation objects held in the hair, and
- * the hair strands. Each strand is a cut-out image the size of the painting,
- * drawn over the untouched painting and bent toward the pointer.
+ * the hair strands. The painting is cut into one image per layer; the still
+ * layers are drawn as one piece and each strand bends toward the pointer.
  *
- * All coordinates are in the painting's own space. Objects use 0..1 (y down);
- * strands use image pixels so they can be traced directly over the artwork.
- * This is placeholder art (the prototype's hero image); the tracing tells the
- * scene where each cut-out bends.
+ * Positions come from heroArt.json, which scripts/export-hero-art.py writes
+ * from the artist's PSD. Do not edit that file by hand: re-run the script.
  */
+import art from './heroArt.json';
 
-export const HERO_IMAGE = { src: 'hero/hero.jpg', width: 1672, height: 941 };
+type Layer = keyof typeof art.layers;
+type Box = [number, number, number, number];
+const S = art.size;
+/** A cut-out and where it sits, as fractions of the painting. */
+const cut = (layer: string) => {
+	const [x, y, w, h] = art.layers[layer as Layer];
+	return { src: `hero/${layer}.webp`, box: [x / S, y / S, w / S, h / S] as Box };
+};
+const centred = (layer: Layer) => { const { src, box: [x, y, w, h] } = cut(layer); return { src, x: x + w / 2, y: y + h / 2, w }; };
+
+/** The whole painting as one picture, shown when the scene cannot run. */
+export const HERO_IMAGE = { src: 'hero/composed/fallback.jpg', width: S, height: S };
+/** The painting's flat background colour: the page paints it, not an image. */
+export const HERO_BACKGROUND = art.background;
+/** The still layers as one piece: no moving strands, objects or eyeballs. */
+export const HERO_BASE = 'hero/composed/base.webp';
+
+/** Eyeballs, what covers them, and each eye opening as [centre x, centre y, half width, half height]. */
+export const heroEyes = {
+	balls: cut('eyes/eye-balls'),
+	front: cut('composed/eye-front'),
+	openings: art.eyes.map((eye) => eye.map((v) => v / S)),
+};
+
+/** Her body and, in the same image underneath it, what is painted over the body. */
+export const heroBody = cut('composed/body-layers');
 
 export interface HeroObject {
 	id: string;
@@ -30,26 +54,29 @@ export interface HeroObject {
 }
 
 export const heroObjects: HeroObject[] = [
-	{ id: 'paintings', label: 'Paintings', path: 'paintings/', src: 'hero/frame.png', x: .33, y: .36, w: .115, rot: 1.29, mx: .25, my: .33, tucked: true },
-	{ id: 'graphics', label: 'Graphics & Digital Art', path: 'graphics/', src: 'hero/boat.png', x: .47, y: .19, w: .12, rot: 0, mx: .60, my: .19, tucked: false },
-	{ id: 'animation', label: 'Animation', path: 'animation/', src: 'hero/key.png', x: .715, y: .23, w: .10, rot: 0, mx: .80, my: .40, tucked: true },
-	{ id: 'film', label: 'Film & Art Direction', path: 'film/', src: 'hero/orb.png', x: .25, y: .70, w: .105, rot: 0, mx: .28, my: .60, tucked: false },
+	{ id: 'paintings', label: 'Paintings', path: 'paintings/', ...centred('objects/gold-frame'), rot: 0, mx: .25, my: .33, tucked: true },
+	{ id: 'graphics', label: 'Graphics & Digital Art', path: 'graphics/', ...centred('objects/paper-boat'), rot: 0, mx: .60, my: .19, tucked: true },
+	{ id: 'animation', label: 'Animation', path: 'animation/', ...centred('objects/key'), rot: 0, mx: .80, my: .40, tucked: true },
+	{ id: 'film', label: 'Film & Art Direction', path: 'film/', ...centred('objects/magic-orb'), rot: 0, mx: .28, my: .60, tucked: true },
 ];
 
 export interface HeroStrand {
-	/** Centre line from root to tip: [x, y, half-width] in image pixels. */
+	/** Name shown in the tuning panel. */
+	label: string;
+	/** Centre line from root to tip: [x, y, half-width] in painting pixels. */
 	pts: [number, number, number][];
-	/** The strand's cut-out, a transparent image registered to the painting. */
+	/** The strand's cut-out. */
 	src: string;
+	/** Where the cut-out sits in the painting (x, y, width, height as fractions). */
+	box: Box;
+	/** true = painted above the objects, so it passes in front of the tucked ones. */
+	front: boolean;
 }
 
-export const heroStrands: HeroStrand[] = [
-	// 1 — long low strand, head to the left edge
-	{ pts: [[1274, 702, 70], [1054, 692, 100], [884, 647, 105], [704, 592, 115], [554, 522, 120], [404, 522, 75], [254, 542, 50], [104, 542, 42], [0, 537, 36], [-60, 525, 34]], src: 'hero/strands/strand-1.png' },
-	// 2 — middle strand, head to the top-left
-	{ pts: [[1324, 572, 70], [1204, 462, 110], [1084, 352, 130], [904, 222, 85], [754, 190, 58], [634, 167, 50], [529, 107, 45], [464, 2, 58], [444, -60, 55]], src: 'hero/strands/strand-2.png' },
-	// 3 — strand rising to the top centre
-	{ pts: [[1469, 552, 35], [1434, 457, 45], [1304, 392, 50], [1204, 367, 52], [1099, 317, 57], [1059, 237, 60], [1099, 157, 52], [1084, 92, 62], [1024, 42, 95], [994, -3, 120], [960, -60, 125]], src: 'hero/strands/strand-3.png' },
-	// 4 — right strand, up and off the right edge
-	{ pts: [[1539, 692, 45], [1544, 582, 50], [1514, 492, 45], [1464, 402, 42], [1432, 320, 52], [1440, 240, 70], [1500, 160, 90], [1580, 125, 100], [1660, 100, 105], [1730, 78, 105]], src: 'hero/strands/strand-4.png' },
-];
+/** In the order they are painted, back to front. */
+export const heroStrands: HeroStrand[] = art.strands.map((strand) => ({
+	label: strand.layer.replace('hair/hair-', 'Strand '),
+	pts: strand.pts as [number, number, number][],
+	front: strand.front,
+	...cut(strand.layer),
+}));

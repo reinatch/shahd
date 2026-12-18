@@ -1,7 +1,7 @@
 ---
 import HeroScene from '../components/HeroScene';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { base, media, site, type Project } from '../data/site';
+import { base, href, media, page, site, type Project } from '../data/site';
 
 const reel = site.showreel as Project;
 ---
@@ -12,16 +12,17 @@ const reel = site.showreel as Project;
 		<div class="hero-stage">
 			<HeroScene client:load base={base} />
 			<h1 class="visually-hidden">{site.name} — {site.tagline}</h1>
-			<a class="scrollhint" href="#showreel">Scroll to showreel ↓</a>
+			<a class="scrollhint" href="#showreel">Showreel ↓</a>
 		</div>
 		<section class="showreel" id="showreel">
 			<h2>Showreel</h2>
-			<!-- The layout's click handler swaps #video for the YouTube player, so the film plays here. -->
+			<!-- The layout's click handler swaps the button for the YouTube player, so the film plays here. -->
 			<div class="reel" id="video">
 				<img src={media(reel.images[0])} alt="" />
 				<button data-video={reel.video} aria-label="Play the showreel">▶</button>
 			</div>
-			<p class="reel-note"><a href={`https://www.youtube.com/watch?v=${reel.video}`} target="_blank" rel="noopener noreferrer">Watch the showreel · YouTube</a></p>
+			<p class="reel-note"><a class="underline" href={`https://www.youtube.com/watch?v=${reel.video}`} target="_blank" rel="noopener noreferrer">Watch the showreel · YouTube</a></p>
+			<p class="reel-end"><a class="underline" href={href(page('contact').path)}>{site.contact.heading}</a></p>
 		</section>
 	</div>
 	<script>
