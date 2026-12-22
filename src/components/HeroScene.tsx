@@ -11,7 +11,7 @@ export default function HeroScene({ base }: { base: string }) {
 	const stage = useRef<HTMLDivElement>(null);
 	const canvas = useRef<HTMLCanvasElement>(null);
 	const scene = useRef<ReturnType<typeof mountHeroScene>>(null);
-	const [panel, setPanel] = useState(false);
+	const [panel, setPanel] = useState(true); // shown closed; Q hides it
 	const [settings, setSettings] = useState<HeroSceneSettings>({
 		follow: .1,
 		reach: .1,
@@ -51,7 +51,7 @@ export default function HeroScene({ base }: { base: string }) {
 		const toggle = (event: KeyboardEvent) => {
 			const target = event.target as HTMLElement | null;
 			const editing = target?.matches('input, textarea, select, [contenteditable="true"]');
-			if (!editing && !event.metaKey && !event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'q') {
+			if (!editing && !event.metaKey && !event.ctrlKey && !event.altKey && (event.code === 'KeyQ' || event.key.toLowerCase() === 'q')) {
 				event.preventDefault();
 				setPanel((visible) => !visible);
 			}
@@ -76,7 +76,7 @@ export default function HeroScene({ base }: { base: string }) {
 				</a>
 			))}
 			{panel && (
-				<details className="rig-controls" open>
+				<details className="rig-controls">
 					<summary>Hair</summary>
 					<div className="rig-controls__panel">
 						<fieldset>
