@@ -171,7 +171,7 @@ const colours = `--bg:${current.bg};--fg:${current.fg};--accent:${current.accent
 				else if (data.step && open) showProject(open.list, open.index + Number(data.step));
 				else if (data.video) {
 					// The film only loads from YouTube once the visitor asks for it.
-					button.outerHTML = `<iframe title="YouTube video" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(data.video)}?autoplay=1" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+					button.outerHTML = `<iframe title="YouTube video" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(data.video)}?autoplay=1&enablejsapi=1" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 				}
 			});
 			modal.addEventListener('close', () => { modal.innerHTML = ''; open = null; });

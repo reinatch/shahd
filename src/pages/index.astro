@@ -1,7 +1,7 @@
 ---
 import HeroScene from '../components/HeroScene';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { base, href, media, page, site, type Project } from '../data/site';
+import { base, media, site, type Project } from '../data/site';
 
 const reel = site.showreel as Project;
 ---
@@ -15,19 +15,25 @@ const reel = site.showreel as Project;
 			<a class="scrollhint" href="#showreel">Showreel ↓</a>
 		</div>
 		<section class="showreel" id="showreel">
-			<h2>Showreel</h2>
+			<h2 class="visually-hidden">Showreel</h2>
 			<!-- The layout's click handler swaps the button for the YouTube player, so the film plays here. -->
 			<div class="reel" id="video">
 				<img src={media(reel.images[0])} alt="" />
 				<button data-video={reel.video} aria-label="Play the showreel">▶</button>
 			</div>
-			<p class="reel-note"><a class="underline" href={`https://www.youtube.com/watch?v=${reel.video}`} target="_blank" rel="noopener noreferrer">Watch the showreel · YouTube</a></p>
-			<p class="reel-end"><a class="underline" href={href(page('contact').path)}>{site.contact.heading}</a></p>
 		</section>
 	</div>
 	<script>
 		const hint = document.querySelector('.scrollhint')!;
 		new IntersectionObserver(([entry]) => hint.classList.toggle('at-reel', entry.isIntersecting), { threshold: .2 })
 			.observe(document.querySelector('#showreel')!);
+		// The film starts by itself once most of it is on screen, pauses when it leaves and resumes when it returns.
+		// Browsers only allow a start without sound, so it starts muted.
+		const reel = document.querySelector<HTMLElement>('.reel')!;
+		new IntersectionObserver(([entry]) => {
+			const play = reel.querySelector<HTMLElement>('button'), frame = reel.querySelector('iframe');
+			if (play && entry.isIntersecting) play.outerHTML = `<iframe title="Showreel" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(play.dataset.video!)}?autoplay=1&mute=1&playsinline=1&enablejsapi=1" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+			else frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: entry.isIntersecting ? 'playVideo' : 'pauseVideo', args: [] }), 'https://www.youtube-nocookie.com');
+		}, { threshold: .2 }).observe(reel);
 	</script>
 </SiteLayout>

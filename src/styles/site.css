@@ -59,7 +59,7 @@ small { font-size: var(--t-xs); }
 .muted { color: var(--muted); }
 .underline { text-decoration: underline; text-underline-offset: 4px; }
 /* Text links get a full-height tap area without changing how they look. */
-.footer a, .contact-block a, .scrollhint, .reel-note a, .reel-end a, .preview-caption a, .modal p a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.footer a, .contact-block a, .scrollhint, .preview-caption a, .modal p a { display: inline-flex; align-items: center; min-height: var(--tap); }
 
 /* Header: the same bar on every page */
 /* Sticks exactly where it starts, so it never slides on scroll; the shadow fills the gap above it. */
@@ -155,14 +155,11 @@ small { font-size: var(--t-xs); }
 .scrollhint.at-reel { opacity: 0; visibility: hidden; }
 @keyframes hint-bob { 50% { translate: 0 6px; } }
 /* Frosted glass over the painting keeps the heading and links readable while the hair moves; it fades in at the top edge. */
-.showreel::before { content: ''; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); mask-image: linear-gradient(transparent, #000 var(--s8)); }
-.showreel { position: relative; z-index: 5; padding: var(--s9) var(--edge) var(--s8); text-align: center; }
-.showreel h2 { font-size: var(--t-xl); margin: 0 0 var(--s6); }
-.reel { max-width: 1000px; margin: auto; aspect-ratio: 16/9; background: #251623; display: grid; place-items: center; position: relative; overflow: hidden; }
+/* The showreel fills the screen and scrolls up over the pinned scene. */
+.showreel { position: relative; z-index: 5; height: 100svh; min-height: 520px; }
+.reel { height: 100%; background: #251623; display: grid; place-items: center; position: relative; overflow: hidden; }
 .reel img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
 .reel button { position: relative; background: color-mix(in srgb, var(--bg) 65%, transparent); border: 1px solid #f1dcc9; border-radius: 50%; width: 76px; height: 76px; font-size: var(--t-lg); }
-.reel-note { margin-top: var(--s2); font-size: var(--t-sm); }
-.reel-end { margin-top: var(--s6); font-family: var(--font-display); font-size: var(--t-lg); }
 
 /* Artwork buttons, shared by galleries */
 .artbutton { display: block; text-align: left; width: 100%; padding: 0; }
@@ -455,7 +452,6 @@ body:has(.contact-panel[open]) { overflow: hidden; }
 	.modal-inner { padding: 0 var(--gutter) var(--s5); max-height: calc(100vh - var(--s4)); }
 	.modal-gallery { gap: var(--s2); }
 	.contact-links { gap: var(--s4); }
-	.showreel { padding-top: var(--s8); }
 	.shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--gutter); }
 	.lino-section { margin-top: var(--s7); }
 }
