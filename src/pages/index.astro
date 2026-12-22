@@ -30,6 +30,10 @@ const reel = site.showreel as Project;
 		// The film starts by itself once most of it is on screen, pauses when it leaves and resumes when it returns.
 		// Browsers only allow a start without sound, so it starts muted.
 		const reel = document.querySelector<HTMLElement>('.reel')!;
+		// The showreel's shadow grows over the first 300px of scroll, so none shows on the scene before scrolling.
+		const shade = () => reel.parentElement!.style.setProperty('--in', String(Math.min(1, scrollY / 300)));
+		addEventListener('scroll', shade, { passive: true });
+		shade();
 		new IntersectionObserver(([entry]) => {
 			const play = reel.querySelector<HTMLElement>('button'), frame = reel.querySelector('iframe');
 			if (play && entry.isIntersecting) play.outerHTML = `<iframe title="Showreel" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(play.dataset.video!)}?autoplay=1&mute=1&playsinline=1&enablejsapi=1" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;

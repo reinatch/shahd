@@ -156,7 +156,7 @@ small { font-size: var(--t-xs); }
 @keyframes hint-bob { 50% { translate: 0 6px; } }
 /* Frosted glass over the painting keeps the heading and links readable while the hair moves; it fades in at the top edge. */
 /* The showreel fills the screen and scrolls up over the pinned scene. */
-.showreel { position: relative; z-index: 5; height: 100svh; min-height: 520px; }
+.showreel { position: relative; z-index: 5; height: 100svh; min-height: 520px; box-shadow: 0 -40px 140px 30px rgb(0 0 0 / var(--in, 0)); }
 .reel { height: 100%; background: #251623; display: grid; place-items: center; position: relative; overflow: hidden; }
 .reel img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
 .reel button { position: relative; background: color-mix(in srgb, var(--bg) 65%, transparent); border: 1px solid #f1dcc9; border-radius: 50%; width: 76px; height: 76px; font-size: var(--t-lg); }
