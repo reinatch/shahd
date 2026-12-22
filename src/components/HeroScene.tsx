@@ -48,7 +48,6 @@ export default function HeroScene({ base }: { base: string }) {
 	useEffect(() => { scene.current?.update(settings); }, [settings]);
 
 	useEffect(() => {
-		if (!import.meta.env.DEV) return; // the tuning panel is not for visitors
 		const toggle = (event: KeyboardEvent) => {
 			const target = event.target as HTMLElement | null;
 			const editing = target?.matches('input, textarea, select, [contenteditable="true"]');

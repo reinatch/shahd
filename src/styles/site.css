@@ -248,11 +248,16 @@ small { font-size: var(--t-xs); }
 
 /* Animation */
 /* One wide film leads; the rest sit three across, every frame the same shape and every top on one line. */
-.anim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7) var(--gutter); align-items: start; }
-.anim-shot { display: block; position: relative; overflow: hidden; aspect-ratio: 16/9; }
+/* Rows of one height: each tile is as wide as its still's proportions (--r) ask, so nothing is cropped. */
+.anim-grid { display: flex; flex-wrap: wrap; gap: var(--s7) var(--gutter); align-items: start; }
+.anim-tile { flex: calc(var(--r)) 1 calc(var(--r) * 230px); min-width: 0; }
+/* Keeps a short last row from stretching to the full width. */
+.anim-grid::after { content: ''; flex: 999 1 0; }
+.anim-shot { display: block; position: relative; overflow: hidden; aspect-ratio: var(--r); }
 .anim-tile img { height: 100%; aspect-ratio: auto; object-fit: cover; }
-/* shortcut: the lead still (moon_composite) has a white border baked into the file; this crop hides it. Remove when the still is re-exported without it. */
-.anim-tile.long img { object-position: 50% 24%; scale: 1.04; }
+/* shortcut: the lead still (moon_composite) has a white border baked into the file; this shows only the 896x550 picture inside the 930x780 file. Remove when the still is re-exported without it. */
+.anim-tile.long { --r: 896/550 !important; }
+.anim-tile.long img { width: calc(100% * 930 / 896); max-width: none; height: auto; margin: calc(-100% * 36 / 896) 0 0 calc(-100% * 14 / 896); }
 /* Films that can be watched carry a small play mark, always shown: touch has no hover to reveal it. */
 .anim-badge { position: absolute; right: var(--s3); bottom: var(--s3); display: inline-flex; align-items: center; gap: var(--s2); background: #0b0b14b8; color: #fff; padding: var(--s1) var(--s2); font-size: var(--t-xs); line-height: 1.5; }
 .anim-badge svg { width: 9px; height: 9px; fill: currentColor; }
@@ -437,7 +442,8 @@ body:has(.contact-panel[open]) { overflow: hidden; }
 	.film-row:not(:has(.film-thumb)) { grid-template-columns: 1fr; }
 	.filter-grid { columns: 2; }
 	.filter-grid .artbutton { margin-bottom: var(--s6); }
-	.anim-grid { grid-template-columns: 1fr; gap: var(--s6); }
+	.anim-grid { gap: var(--s6); }
+	.anim-tile { flex-basis: 100%; }
 	/* Phones: her portrait first, then the words, then the second picture. */
 	.about-text { display: flex; flex-direction: column; }
 	.about-text > img, .about-text .about-portrait { width: 100%; margin: 0 0 var(--s6); }

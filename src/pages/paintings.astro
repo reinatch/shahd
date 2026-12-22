@@ -67,7 +67,7 @@ const hang = (index: number) => {
 		const saved = localStorage.getItem('paintings-layout');
 		apply(choices.some((choice) => choice.value === saved) ? saved! : 'wall');
 		for (const choice of choices) choice.addEventListener('change', () => { localStorage.setItem('paintings-layout', choice.value); apply(choice.value); });
-		if (import.meta.env.DEV) document.addEventListener('keydown', (event) => {
+		document.addEventListener('keydown', (event) => {
 			const editing = event.target instanceof HTMLElement && event.target.closest('input, textarea, select');
 			if (!editing && !event.metaKey && !event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'q') panel.hidden = !panel.hidden;
 		});

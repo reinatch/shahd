@@ -11,7 +11,7 @@ const meta = (item: Project) => [item.year !== '—' && item.year, item.role].fi
 <SiteLayout pageId="animation" projects={{ animation: items.map(forModal) }}>
 	<div class="anim-grid">
 		{order.map((index) => (
-			<button class:list={['artbutton', 'anim-tile', { long: items[index].duration }]} data-open="animation" data-index={index} aria-label={`Open ${items[index].title}`}>
+			<button class:list={['artbutton', 'anim-tile', { long: items[index].duration }]} style={`--r: ${items[index].ratio ?? '16/9'}`} data-open="animation" data-index={index} aria-label={`Open ${items[index].title}`}>
 				<span class="anim-shot">
 					<img src={media(items[index].images[0])} alt="" loading="lazy" />
 					{items[index].video && (
